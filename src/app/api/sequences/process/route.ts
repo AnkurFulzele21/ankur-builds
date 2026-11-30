@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import {
   buildSequenceStepPayload,
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
  */
 export async function POST(request: Request) {
   try {
-    const supabase = await createClient();
+    const authSupabase = await createClient();
     const cronSecret = process.env.CRON_SECRET?.trim();
     const authHeader = request.headers.get("authorization");
     const isCron = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
@@ -31,11 +32,19 @@ export async function POST(request: Request) {
     if (!isCron) {
       const {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await authSupabase.auth.getUser();
       if (!user) {
         return NextResponse.json({ error: "Admin login required" }, { status: 401 });
       }
     }
+
+    // Prefer service role key for background cron updates so RLS never silently blocks tag persistence
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    const supabase =
+      supabaseUrl && serviceKey
+        ? createSupabaseAdmin(supabaseUrl, serviceKey, { auth: { persistSession: false } })
+        : authSupabase;
 
     const body = await request.json().catch(() => ({}));
     const resendKey = process.env.RESEND_API_KEY?.trim();
@@ -53,8 +62,8 @@ export async function POST(request: Request) {
       .eq("id", "default")
       .maybeSingle();
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
-    const fromEmail = process.env.EMAIL_FROM?.trim() || "SaaS Vibes <onboarding@resend.dev>";
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ankurfulzele.in";
+    const fromEmail = process.env.EMAIL_FROM?.trim() || "SaaS Vibes <hello@ankurfulzele.in>";
     const replyTo = siteRow?.sender_email || "hello@ankurfulzele.in";
 
     // Mode A: Test send a single sequence step
@@ -94,10 +103,27 @@ export async function POST(request: Request) {
     }
 
     // Mode B: Process all due sequence steps across enabled campaigns
-    const [{ data: seqRow }, { data: subsData }] = await Promise.all([
+    const [{ data: seqRow }, { data: subsData }, { data: ledgerRows }] = await Promise.all([
       supabase.from("site_settings").select("*").eq("id", "email_sequence").maybeSingle(),
       supabase.from("subscribers").select("*").eq("status", "active"),
+      supabase
+        .from("newsletter_posts")
+        .select("id, slug, template_blocks")
+        .eq("category", "__sequence_ledger__"),
     ]);
+
+    // Build fallback persistent ledger map (survives even if `subscribers` RLS blocks anon UPDATE)
+    const ledgerBySlug = new Map<string, { id: string; tags: string[] }>();
+    for (const row of (ledgerRows || []) as Array<{
+      id: string;
+      slug: string;
+      template_blocks?: unknown;
+    }>) {
+      const blocks = Array.isArray(row.template_blocks) ? row.template_blocks : [];
+      const first = blocks[0] as { tags?: unknown } | undefined;
+      const tags = Array.isArray(first?.tags) ? first.tags.map(String) : [];
+      ledgerBySlug.set(row.slug, { id: row.id, tags });
+    }
 
     const allCampaigns = parseCampaignsRow(seqRow as Record<string, unknown> | null);
     const targetCampaigns = allCampaigns.filter((c) => {
@@ -118,7 +144,13 @@ export async function POST(request: Request) {
       const daysSinceSignup = Math.floor(
         (now - new Date(sub.subscribed_at).getTime()) / (1000 * 60 * 60 * 24)
       );
-      let currentTags = Array.isArray(sub.tags) ? [...sub.tags] : [];
+      const ledgerSlug = `seq-ledger-${sub.id}`;
+      const ledgerEntry = ledgerBySlug.get(ledgerSlug);
+      const mergedSet = new Set<string>([
+        ...(Array.isArray(sub.tags) ? sub.tags : []),
+        ...(ledgerEntry?.tags || []),
+      ]);
+      const currentTags = Array.from(mergedSet);
       let tagsChanged = false;
 
       for (const campaign of targetCampaigns) {
@@ -165,7 +197,10 @@ export async function POST(request: Request) {
 
         if (res.ok) {
           totalSent += 1;
-          currentTags = [...currentTags, getStepTrackingTag(campaign.id, dueStep.day)];
+          const tag = getStepTrackingTag(campaign.id, dueStep.day);
+          if (!currentTags.includes(tag)) {
+            currentTags.push(tag);
+          }
           tagsChanged = true;
           await supabase.from("email_dispatches").insert({
             post_id: null,
@@ -179,6 +214,32 @@ export async function POST(request: Request) {
 
       if (tagsChanged) {
         await supabase.from("subscribers").update({ tags: currentTags }).eq("id", sub.id);
+
+        if (ledgerEntry) {
+          await supabase
+            .from("newsletter_posts")
+            .update({
+              template_blocks: [{ id: "ledger", type: "ledger", tags: currentTags }],
+            })
+            .eq("id", ledgerEntry.id);
+        } else {
+          await supabase.from("newsletter_posts").insert({
+            slug: ledgerSlug,
+            title: `Sequence Ledger · ${sub.id}`,
+            subtitle: null,
+            excerpt: null,
+            content_markdown: "",
+            thumbnail_url: null,
+            category: "__sequence_ledger__",
+            read_time: "0 min",
+            status: "draft",
+            featured: false,
+            publish_to_web: false,
+            send_email: false,
+            template_theme: "minimal",
+            template_blocks: [{ id: "ledger", type: "ledger", tags: currentTags }],
+          });
+        }
       }
     }
 

@@ -21,6 +21,7 @@ import {
 import { CustomCursor } from "@/components/CustomCursor";
 import { ScrollRevealText } from "@/components/ScrollRevealText";
 import { MicaelaFooter } from "@/components/MicaelaFooter";
+import { SubscribeModal } from "@/components/SubscribeModal";
 import type { NewsletterPostRow, SiteSettings } from "@/lib/beehiiv-db";
 import { extractDesign } from "@/lib/newsletter-blocks";
 
@@ -218,6 +219,7 @@ export function NewsletterLandingClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [joinModalOpen, setJoinModalOpen] = useState(false);
 
   // GSAP Pinned 3D-Perspective Flying Issue & Sticker Showcase (matching VibeLabsSection!)
   const showcaseRef = useRef<HTMLDivElement>(null);
@@ -369,6 +371,12 @@ export function NewsletterLandingClient({
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#F8EAE0] text-[#0E1B2A] selection:bg-[#F04E18] selection:text-white">
       <CustomCursor />
+      <SubscribeModal
+        open={joinModalOpen}
+        onClose={() => setJoinModalOpen(false)}
+        source="newsletter-join-modal"
+        onSuccessCount={() => setSubCount((c) => c + 1)}
+      />
 
       {/* Top Warm-Cream Independent SaaS Vibes Header */}
       <header className="sticky top-0 z-40 border-b border-[#0E1B2A]/10 bg-[#F8EAE0]/90 backdrop-blur-xl">
@@ -411,15 +419,15 @@ export function NewsletterLandingClient({
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/newsletter"
-              onClick={() => scrollToSection("subscribe-hero")}
+            <button
+              type="button"
+              onClick={() => setJoinModalOpen(true)}
               data-magnetic="true"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#F04E18] px-5 py-2 font-display text-[13px] font-bold text-white shadow-[0_8px_22px_rgba(240,78,24,0.28)] transition hover:bg-[#d84110]"
             >
               <Mail className="h-3.5 w-3.5" />
               Join the Vibes
-            </Link>
+            </button>
           </div>
         </div>
       </header>
@@ -1004,15 +1012,15 @@ export function NewsletterLandingClient({
                 Still here? Good. Jump in and raid the{" "}
                 <span className="text-[#F04E18]">AI Builder Vault</span> immediately.
               </p>
-              <Link
-                href="/newsletter"
-                onClick={() => scrollToSection("subscribe-hero")}
+              <button
+                type="button"
+                onClick={() => setJoinModalOpen(true)}
                 data-magnetic="true"
                 className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border-2 border-[#0E1B2A] bg-[#F04E18] px-5 py-2.5 font-display text-[13px] font-extrabold text-white shadow-[3px_3px_0px_#0E1B2A] transition hover:-translate-y-0.5 hover:bg-[#d84110]"
               >
                 Raid the Builder Vault
                 <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+              </button>
             </div>
           </div>
         </div>

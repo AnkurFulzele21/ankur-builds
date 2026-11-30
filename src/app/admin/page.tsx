@@ -55,7 +55,7 @@ export default function BeehiivAdminDashboard() {
         supabase
           .from("newsletter_posts")
           .select("*")
-          .neq("category", "__founder_pitch__")
+          .not("category", "in", "(__founder_pitch__,__sequence_ledger__)")
           .order("created_at", { ascending: false }),
         supabase.from("subscribers").select("*").order("subscribed_at", { ascending: false }),
         supabase
