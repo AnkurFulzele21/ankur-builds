@@ -3,9 +3,9 @@ import { VibeFuelExperience } from "@/components/VibeFuelExperience";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/vibe-fuel" },
-  title: "Vibe Fuel — Stack, Coffee & Builder Rituals | Ankur Fulzele",
+  title: "Vibe Fuel — Build & Ship SaaS With Vibe Coding | Ankur Fulzele",
   description:
-    "The exact AI stack, coffee rituals, focus systems, and mental models Ankur Fulzele uses to ship micro-SaaS solo.",
+    "How to build and ship a SaaS using vibe coding: Ankur Fulzele's full tech stack, GitHub repos, boilerplates, and free builder resources.",
 };
 
 export default function VibeFuelPage() {
