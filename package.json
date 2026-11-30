@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev --webpack -p 3001",
     "build": "next build --webpack",
-    "start": "next start -p 3001"
+    "start": "next start -p 3001",
+    "seo:push": "node scripts/google-index.js"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",
