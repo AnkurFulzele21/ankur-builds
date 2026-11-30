@@ -34,14 +34,21 @@ export const metadata: Metadata = {
       "Ship SaaS on vibes. Vibe-coding micro-SaaS products with AI, shipping in public, and publishing the SaaS Vibes newsletter every Wednesday & Sunday.",
     siteName: "SaaS Vibes · Ankur Fulzele",
     type: "website",
-    images: [{ url: "/assets/brand/site-icon.png", width: 512, height: 512, alt: "Ankur Fulzele" }],
+    images: [
+      {
+        url: "/assets/brand/saas-vibes-og.png",
+        width: 1200,
+        height: 630,
+        alt: "Ankur Fulzele — Ship SaaS on vibes.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Ankur Fulzele — Ship SaaS on vibes.",
     description:
       "Ship SaaS on vibes. Vibe-coding micro-SaaS with AI, real teardowns, GitHub repos & distribution plays.",
-    images: ["/assets/brand/site-icon.png"],
+    images: ["/assets/brand/saas-vibes-og.png"],
   },
 };
 

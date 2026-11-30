@@ -34,12 +34,12 @@ export function SiteSubpageHeader({ theme = "cream" }: { theme?: "cream" | "navy
             isNavy ? "text-[#F8EAE0]" : "text-[#0E1B2A]"
           }`}
         >
-          <span className="inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-xl border-2 border-[#0E1B2A] bg-[#0E1B2A] shadow-[2px_2px_0px_#F04E18]">
+          <span className="inline-flex h-9 w-9 items-center justify-center overflow-visible">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/brand/site-icon.png"
+              src="/assets/brand/site-logo-cutout.png"
               alt="Ankur Fulzele"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           </span>
           <span>Ankur Fulzele</span>

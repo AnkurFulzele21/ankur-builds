@@ -210,15 +210,19 @@ function formatDate(iso: string | null) {
 
 export function NewsletterLandingClient({
   initialSection,
+  initialPosts,
+  initialSubCount,
 }: {
   initialSection?: "inside-issues" | "why-subscribe" | "archive";
+  initialPosts?: NewsletterPostRow[];
+  initialSubCount?: number;
 } = {}) {
-  const [posts, setPosts] = useState<NewsletterPostRow[]>([]);
-  const [subCount, setSubCount] = useState(0);
+  const [posts, setPosts] = useState<NewsletterPostRow[]>(initialPosts ?? []);
+  const [subCount, setSubCount] = useState(initialSubCount ?? 0);
   const [selectedCat, setSelectedCat] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialPosts);
   const [joinModalOpen, setJoinModalOpen] = useState(false);
 
   // GSAP Pinned 3D-Perspective Flying Issue & Sticker Showcase (matching VibeLabsSection!)

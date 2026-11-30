@@ -48,7 +48,13 @@ export default async function PortfolioHomePage() {
         url: siteUrl,
         description:
           "Solo SaaS builder & founder of SaaS Vibes. Vibe-coding micro-SaaS products with AI and shipping in public.",
-        sameAs: [settings.twitter_url || "https://x.com/AnkurBuilds"],
+        sameAs: [
+          settings.twitter_url || "https://x.com/AnkurBuilds",
+          "https://github.com/AnkurFulzele21",
+          "https://www.youtube.com/@ankurfulzele",
+          "https://substack.com/@ankurfulzele",
+          "https://play.google.com/store/apps/details?id=com.buildkarmedia.lifeos",
+        ],
       },
       {
         "@type": "WebSite",
@@ -62,11 +68,6 @@ export default async function PortfolioHomePage() {
 
   return (
     <>
-      <link rel="preload" href="/models/human_brain.glb" as="fetch" crossOrigin="anonymous" />
-      <link rel="preload" href="/models/coffee_shop_cup.glb" as="fetch" crossOrigin="anonymous" />
-      <link rel="preload" href="/models/macbook_laptop.glb" as="fetch" crossOrigin="anonymous" />
-      <link rel="preload" href="/models/newspaper.glb" as="fetch" crossOrigin="anonymous" />
-      <link rel="preload" href="/models/dumbell_low-poly.glb" as="fetch" crossOrigin="anonymous" />
       <link rel="preload" href="/assets/section1/faces/normal.png?v=7" as="image" />
       <script
         type="application/ld+json"
