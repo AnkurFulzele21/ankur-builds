@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { syncSubscriberToMailCheap } from "@/lib/mailcheap";
 import { buildWelcomeEmailPayload, parseWelcomeRow } from "@/lib/welcome-email";
@@ -161,7 +162,15 @@ export async function POST(request: Request) {
             }
           }
           if (welcomeSent) {
-            await supabase.from("subscribers").update({ tags: newTags }).eq("email", email);
+            const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+            const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+            const db =
+              supabaseUrl && serviceKey
+                ? createSupabaseAdmin(supabaseUrl, serviceKey, {
+                    auth: { persistSession: false },
+                  })
+                : supabase;
+            await db.from("subscribers").update({ tags: newTags }).eq("email", email);
           }
         } else {
           const welcomeConfig = parseWelcomeRow(welcomeRow as Record<string, unknown> | null);

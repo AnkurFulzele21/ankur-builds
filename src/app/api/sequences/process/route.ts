@@ -41,6 +41,15 @@ export async function POST(request: Request) {
     // Prefer service role key for background cron updates so RLS never silently blocks tag persistence
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    if (isCron && (!supabaseUrl || !serviceKey)) {
+      return NextResponse.json(
+        {
+          error:
+            "Missing SUPABASE_SERVICE_ROLE_KEY for Cron execution. Add it in Vercel Environment Variables so sequence progress persists.",
+        },
+        { status: 500 }
+      );
+    }
     const supabase =
       supabaseUrl && serviceKey
         ? createSupabaseAdmin(supabaseUrl, serviceKey, { auth: { persistSession: false } })
@@ -213,7 +222,18 @@ export async function POST(request: Request) {
       }
 
       if (tagsChanged) {
-        await supabase.from("subscribers").update({ tags: currentTags }).eq("id", sub.id);
+        const { data: updatedRows, error: updateErr } = await supabase
+          .from("subscribers")
+          .update({ tags: currentTags })
+          .eq("id", sub.id)
+          .select("id");
+        if (updateErr || !updatedRows || updatedRows.length === 0) {
+          console.error(
+            "[sequences/process] Failed to persist subscriber tags:",
+            sub.id,
+            updateErr?.message || "0 rows updated (RLS)"
+          );
+        }
 
         if (ledgerEntry) {
           await supabase
