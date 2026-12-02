@@ -608,7 +608,6 @@ export function LandingExperience({
               { label: "About Me", href: "/about" },
               { label: "Vibe Fuel", href: "/vibe-fuel" },
               { label: "Vibe Labs", href: "/vibe-labs" },
-              { label: "Jan 2027 Challenge", href: "/challenge" },
               { label: "SaaS Vibes Newsletter", href: "/newsletter" },
               { label: "Daily Grind", href: "/daily-grind" },
             ].map((item) => (
