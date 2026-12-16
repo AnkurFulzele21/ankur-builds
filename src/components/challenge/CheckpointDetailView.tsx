@@ -94,6 +94,9 @@ export function CheckpointDetailView({ dayNumber }: { dayNumber: number }) {
         setDraftProjectUrl(existing.projectUrl || "");
         setDraftIsPublic(existing.isPublic);
         setEditing(false);
+        if (!dayConfig.videoUrl && !dayConfig.lessonBody) {
+          setViewMode("submission");
+        }
       } else {
         setDraftContent("");
         setDraftProjectUrl("");
@@ -198,8 +201,9 @@ export function CheckpointDetailView({ dayNumber }: { dayNumber: number }) {
   const willBeLate =
     !isCompleted && isUnlocked && isCheckpointLate(clampedDay, now);
   const hasDayContent = Boolean(dayConfig.videoUrl || dayConfig.lessonBody);
-  const completedTotalGlobal =
-    state.participants.reduce((acc, p) => acc + (p.completedDays > 0 ? 1 : 0), 0) || 1;
+  const activeBuildersCount = state.participants.filter(
+    (p) => p.completedDays > 0
+  ).length;
 
   const prevDay =
     clampedDay > 1 && isCheckpointUnlocked(clampedDay - 1, now, organizerPreview)
@@ -591,8 +595,7 @@ export function CheckpointDetailView({ dayNumber }: { dayNumber: number }) {
                 ))}
               </div>
               <span className="hidden text-[12.5px] font-medium text-[#6B7280] sm:inline">
-                {Math.max(1, Object.keys(state.submissionsByDay).length || completedTotalGlobal)}{" "}
-                completed
+                {activeBuildersCount} {activeBuildersCount === 1 ? "builder" : "builders"} active
               </span>
             </div>
 

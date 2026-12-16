@@ -32,7 +32,6 @@ import {
   getUserTimeZoneLabel,
 } from "@/lib/challenge/schedule";
 import { Project31CoverArt } from "@/components/challenge/ChallengeCoverArt";
-import { ChallengeLightboxModal } from "@/components/challenge/ChallengeLightboxModal";
 
 export function ChallengeExperience() {
   const router = useRouter();
@@ -42,7 +41,6 @@ export function ChallengeExperience() {
   const [tzLabel, setTzLabel] = useState("Local Time");
   const [heroSlide, setHeroSlide] = useState<0 | 1>(0);
   const [videoPlaying, setVideoPlaying] = useState(false);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const touchStartX = useRef<number | null>(null);
@@ -292,8 +290,14 @@ export function ChallengeExperience() {
                       <button
                         type="button"
                         onClick={() => {
+                          const v = heroVideoRef.current;
+                          if (v) {
+                            if (v.currentTime < 1) {
+                              v.currentTime = 0;
+                            }
+                            v.play().catch(() => {});
+                          }
                           setVideoPlaying(true);
-                          heroVideoRef.current?.play().catch(() => {});
                         }}
                         aria-label="Play Project 31 VSL video"
                         className="absolute inset-0 text-left focus:outline-none"
@@ -613,12 +617,6 @@ export function ChallengeExperience() {
           </div>
         </section>
       </main>
-
-      <ChallengeLightboxModal
-        open={lightboxOpen}
-        initialSlide={heroSlide}
-        onClose={() => setLightboxOpen(false)}
-      />
     </div>
   );
 }

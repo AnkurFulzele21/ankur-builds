@@ -212,3 +212,18 @@ export function pickAvatarColor(seed: string): string {
   }
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
+
+export function sanitizeHttpUrl(raw: unknown): { url: string | null; error?: string } {
+  if (raw === null || raw === undefined) return { url: null };
+  const trimmed = String(raw).trim();
+  if (!trimmed) return { url: null };
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return { url: null, error: "Links must start with http:// or https://." };
+    }
+    return { url: parsed.toString() };
+  } catch {
+    return { url: null, error: "Please enter a valid URL starting with http:// or https://." };
+  }
+}

@@ -93,6 +93,7 @@ export function ChallengeWorkspaceView() {
   const [postPinned, setPostPinned] = useState(false);
   const [postSubmitting, setPostSubmitting] = useState(false);
   const [postError, setPostError] = useState("");
+  const [feedError, setFeedError] = useState("");
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [commentSendingId, setCommentSendingId] = useState<string | null>(null);
   const [participantQuery, setParticipantQuery] = useState("");
@@ -298,10 +299,13 @@ export function ChallengeWorkspaceView() {
   }
 
   async function handleDeleteFeedPost(postId: string) {
+    setFeedError("");
     const res = await deleteFeedPost(postId);
-    if (res.ok) {
-      await refreshState();
+    if (!res.ok) {
+      setFeedError(res.error || "Unable to delete announcement.");
+      return;
     }
+    await refreshState();
   }
 
   async function handleAddComment(e: React.FormEvent, postId: string) {
@@ -309,29 +313,38 @@ export function ChallengeWorkspaceView() {
     const draft = (commentDrafts[postId] || "").trim();
     if (!draft) return;
     setCommentSendingId(postId);
+    setFeedError("");
     try {
       const res = await commentOnFeedPost({ postId, content: draft });
-      if (res.ok) {
-        setCommentDrafts((prev) => ({ ...prev, [postId]: "" }));
-        await refreshState();
+      if (!res.ok) {
+        setFeedError(res.error || "Unable to post comment.");
+        return;
       }
+      setCommentDrafts((prev) => ({ ...prev, [postId]: "" }));
+      await refreshState();
     } finally {
       setCommentSendingId(null);
     }
   }
 
   async function handleDeleteComment(commentId: string) {
+    setFeedError("");
     const res = await deleteFeedComment(commentId);
-    if (res.ok) {
-      await refreshState();
+    if (!res.ok) {
+      setFeedError(res.error || "Unable to delete comment.");
+      return;
     }
+    await refreshState();
   }
 
   async function handleVotePoll(postId: string, optionId: string) {
+    setFeedError("");
     const res = await voteOnPoll({ postId, optionId });
-    if (res.ok) {
-      await refreshState();
+    if (!res.ok) {
+      setFeedError(res.error || "Unable to submit poll vote.");
+      return;
     }
+    await refreshState();
   }
 
   async function handleAskQuestion(e: React.FormEvent) {
@@ -995,6 +1008,12 @@ export function ChallengeWorkspaceView() {
                   {filteredFeed.length} {filteredFeed.length === 1 ? "post" : "posts"}
                 </span>
               </div>
+
+              {feedError && (
+                <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700">
+                  {feedError}
+                </div>
+              )}
 
               {filteredFeed.length === 0 ? (
                 <div className="mt-6 flex flex-col items-center justify-center rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] py-20 text-center">

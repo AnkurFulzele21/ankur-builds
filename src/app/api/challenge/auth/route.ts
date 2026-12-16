@@ -180,7 +180,15 @@ async function sendPasswordResetEmail(params: {
 
 async function recordChallengeSubscriber(name: string, email: string) {
   try {
-    const supabase = await createClient();
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    const supabase =
+      supabaseUrl && serviceRoleKey
+        ? createSupabaseAdmin(supabaseUrl, serviceRoleKey, {
+            auth: { autoRefreshToken: false, persistSession: false },
+          })
+        : await createClient();
+
     const { data: existing } = await supabase
       .from("subscribers")
       .select("id, tags, name")
@@ -354,9 +362,16 @@ export async function POST(request: Request) {
 
       const email = payload.email.trim().toLowerCase();
       const existing = await getChallengeAccountByEmail(email);
+      if (!existing) {
+        return NextResponse.json(
+          { error: "No account was found for this reset link. Please sign up first." },
+          { status: 400 }
+        );
+      }
+
       const updatedAccount = await upsertChallengeAccount({
-        id: existing?.id,
-        name: existing?.name || email.split("@")[0],
+        id: existing.id,
+        name: existing.name || email.split("@")[0],
         email,
         passwordHash: hashPassword(password),
         verified: true,
@@ -409,6 +424,14 @@ export async function POST(request: Request) {
     }
 
     if (action === "forgot") {
+      const existing = await getChallengeAccountByEmail(email);
+      if (!existing) {
+        return NextResponse.json({
+          ok: true,
+          message: "If an account exists for that email, we sent a password reset link.",
+        });
+      }
+
       const resetToken = signPayload<SignedResetToken>({
         typ: "reset",
         email,
@@ -425,7 +448,7 @@ export async function POST(request: Request) {
 
       return NextResponse.json({
         ok: true,
-        message: "We sent a password reset link to your email.",
+        message: "If an account exists for that email, we sent a password reset link.",
       });
     }
 

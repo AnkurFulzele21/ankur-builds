@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { PROJECT_31_CONFIG, pickAvatarColor } from "@/lib/challenge/config";
+import {
+  PROJECT_31_CONFIG,
+  pickAvatarColor,
+  sanitizeHttpUrl,
+} from "@/lib/challenge/config";
 import type { ApiChallengeUser } from "@/lib/challenge/session";
 import {
   type ChallengeFeedPostType,
@@ -114,7 +118,11 @@ export async function POST(request: Request) {
         rawDay !== null && Number.isInteger(rawDay) && rawDay >= 1 && rawDay <= 31
           ? rawDay
           : null;
-      const linkUrl = body.linkUrl ? String(body.linkUrl).trim() : null;
+      const linkCheck = sanitizeHttpUrl(body.linkUrl);
+      if (linkCheck.error) {
+        return NextResponse.json({ error: linkCheck.error }, { status: 400 });
+      }
+      const linkUrl = linkCheck.url;
       const pinned = Boolean(body.pinned);
 
       const post = await createAdminFeedPost({

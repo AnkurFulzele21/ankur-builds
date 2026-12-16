@@ -532,7 +532,7 @@ export function ChallengeHubView() {
                       organizerPreview
                     );
 
-                    if (!unlocked) {
+                    if (!unlocked && !done) {
                       return (
                         <div
                           key={dayItem.day}

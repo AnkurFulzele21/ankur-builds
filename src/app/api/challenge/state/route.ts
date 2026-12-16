@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ORGANIZER_EMAIL } from "@/lib/challenge/config";
+import { ORGANIZER_EMAIL, sanitizeHttpUrl } from "@/lib/challenge/config";
 import { getAuthenticatedChallengeUser } from "@/lib/challenge/session";
 import {
   isCheckpointLateForOffset,
@@ -73,7 +73,11 @@ export async function POST(request: Request) {
         );
       }
 
-      const projectUrl = body.projectUrl ? String(body.projectUrl).trim() : null;
+      const urlCheck = sanitizeHttpUrl(body.projectUrl);
+      if (urlCheck.error) {
+        return NextResponse.json({ error: urlCheck.error }, { status: 400 });
+      }
+      const projectUrl = urlCheck.url;
       const isPublic = body.isPublic !== false;
       const tzOffsetMinutes =
         typeof body.tzOffsetMinutes === "number" && Number.isFinite(body.tzOffsetMinutes)
@@ -171,7 +175,11 @@ export async function POST(request: Request) {
         rawDay !== null && Number.isInteger(rawDay) && rawDay >= 1 && rawDay <= 31
           ? rawDay
           : null;
-      const linkUrl = body.linkUrl ? String(body.linkUrl).trim() : null;
+      const linkCheck = sanitizeHttpUrl(body.linkUrl);
+      if (linkCheck.error) {
+        return NextResponse.json({ error: linkCheck.error }, { status: 400 });
+      }
+      const linkUrl = linkCheck.url;
       const pinned = Boolean(body.pinned);
 
       const post = await createAdminFeedPost({

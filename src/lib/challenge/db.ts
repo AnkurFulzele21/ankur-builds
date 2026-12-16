@@ -649,6 +649,18 @@ async function persistSnapshot(snapshot: ChallengeDbSnapshot): Promise<StorageBa
   return wroteSettings ? "supabase-settings" : "server-file";
 }
 
+function assertDurableWrite(
+  dedicatedAvailable: boolean,
+  backend: StorageBackend,
+  action: string
+) {
+  if (process.env.VERCEL === "1" && !dedicatedAvailable && backend !== "supabase-settings") {
+    throw new Error(
+      `Unable to save ${action} to Supabase right now. Please sign in at /login or configure SUPABASE_SERVICE_ROLE_KEY.`
+    );
+  }
+}
+
 export async function getChallengeAccountByEmail(
   email: string
 ): Promise<ChallengeDbAccount | null> {
@@ -705,7 +717,8 @@ export async function upsertChallengeAccount(params: {
     }
   }
 
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  assertDurableWrite(dedicatedAvailable, backend, "account");
   return account;
 }
 
@@ -821,7 +834,8 @@ export async function upsertChallengeSubmission(params: {
     }
   }
 
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  assertDurableWrite(dedicatedAvailable, backend, "submission");
   return submission;
 }
 
@@ -993,7 +1007,8 @@ export async function toggleChallengeReaction(params: {
   }
 
   snapshot.updatedAt = new Date().toISOString();
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  assertDurableWrite(dedicatedAvailable, backend, "reaction");
 }
 
 export async function addChallengeQuestion(params: {
@@ -1031,7 +1046,8 @@ export async function addChallengeQuestion(params: {
     }
   }
 
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  assertDurableWrite(dedicatedAvailable, backend, "question");
   return entry;
 }
 
@@ -1141,7 +1157,8 @@ export async function createAdminFeedPost(params: {
     }
   }
 
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  assertDurableWrite(dedicatedAvailable, backend, "feed post");
   return post;
 }
 
@@ -1175,7 +1192,8 @@ export async function toggleAdminFeedPin(params: {
     }
   }
 
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  assertDurableWrite(dedicatedAvailable, backend, "feed pin");
   return target.pinned;
 }
 
@@ -1219,7 +1237,8 @@ export async function voteOnFeedPoll(params: {
     }
   }
 
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  assertDurableWrite(dedicatedAvailable, backend, "poll vote");
 }
 
 export async function deleteAdminFeedPost(params: {
@@ -1254,7 +1273,8 @@ export async function deleteAdminFeedPost(params: {
     }
   }
 
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  assertDurableWrite(dedicatedAvailable, backend, "feed post deletion");
 }
 
 export async function addFeedComment(params: {
@@ -1305,7 +1325,8 @@ export async function addFeedComment(params: {
     }
   }
 
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  assertDurableWrite(dedicatedAvailable, backend, "comment");
   return comment;
 }
 
@@ -1336,7 +1357,8 @@ export async function deleteFeedComment(params: {
     }
   }
 
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  assertDurableWrite(dedicatedAvailable, backend, "comment deletion");
 }
 
 export interface ComputedPollSummary {
