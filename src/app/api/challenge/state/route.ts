@@ -16,6 +16,7 @@ import {
   deleteFeedComment,
   getUserFirstMissingPreviousDay,
   markChallengeInboxRead,
+  resetUserSubmissions,
   toggleChallengeReaction,
   upsertChallengeSubmission,
   voteOnFeedPoll,
@@ -118,6 +119,12 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Invalid checkpoint day." }, { status: 400 });
       }
       await deleteChallengeSubmission({ user, day });
+      const state = await buildChallengeStateForUser(user);
+      return NextResponse.json({ ok: true, state });
+    }
+
+    if (action === "reset_my_submissions") {
+      await resetUserSubmissions({ user });
       const state = await buildChallengeStateForUser(user);
       return NextResponse.json({ ok: true, state });
     }

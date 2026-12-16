@@ -476,6 +476,35 @@ export async function deleteSubmission(params: {
   }
 }
 
+export async function resetMySubmissions(): Promise<{
+  ok?: boolean;
+  state?: ChallengeState;
+  error?: string;
+}> {
+  try {
+    const res = await fetch("/api/challenge/state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "reset_my_submissions",
+      }),
+    });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      state?: ChallengeState;
+      error?: string;
+    };
+    if (!res.ok) {
+      return { error: data.error || "Unable to reset checkpoint submissions." };
+    }
+    return { ok: true, state: data.state };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Unable to reset checkpoint submissions.",
+    };
+  }
+}
+
 export async function markAllInboxRead(_userId: string) {
   try {
     await fetch("/api/challenge/state", {

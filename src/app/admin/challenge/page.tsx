@@ -170,6 +170,7 @@ export default function AdminChallengePage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [activeTab, setActiveTab] = useState<MonitorTab>("feed");
   const [searchQuery, setSearchQuery] = useState("");
   const [participantFilter, setParticipantFilter] = useState<ParticipantFilter>("all");
@@ -301,13 +302,40 @@ export default function AdminChallengePage() {
     if (!window.confirm(`Delete ${authorName}'s Day ${day} submission?`)) {
       return;
     }
+    setActionError("");
     const res = await fetch("/api/admin/challenge", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "delete_submission", userId, day }),
     });
-    const json = (await res.json()) as { insights?: ChallengeAdminData };
-    if (res.ok && json.insights) setData(json.insights);
+    const json = (await res.json()) as { insights?: ChallengeAdminData; error?: string };
+    if (!res.ok) {
+      setActionError(json.error || "Unable to delete submission.");
+      return;
+    }
+    if (json.insights) setData(json.insights);
+  }
+
+  async function handleResetUserSubmissions(userId: string, authorName: string) {
+    if (
+      !window.confirm(
+        `Reset all checkpoint submissions for ${authorName} back to 0/31?`
+      )
+    ) {
+      return;
+    }
+    setActionError("");
+    const res = await fetch("/api/admin/challenge", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "reset_user_submissions", userId }),
+    });
+    const json = (await res.json()) as { insights?: ChallengeAdminData; error?: string };
+    if (!res.ok) {
+      setActionError(json.error || "Unable to reset participant submissions.");
+      return;
+    }
+    if (json.insights) setData(json.insights);
   }
 
   const filteredParticipants = useMemo(() => {
@@ -450,6 +478,11 @@ export default function AdminChallengePage() {
         </div>
       ) : data ? (
         <>
+          {actionError && (
+            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-5 py-3.5 text-[13px] font-medium text-red-700">
+              {actionError}
+            </div>
+          )}
           {/* 4 KPI Cards */}
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-2xl border border-[#EAE8E3] bg-white p-5">
@@ -1122,6 +1155,15 @@ export default function AdminChallengePage() {
                                 <span className="font-semibold text-[#0E1B2A] tabular-nums">
                                   {p.completedDays}/31
                                 </span>
+                                {p.completedDays > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleResetUserSubmissions(p.id, p.name)}
+                                    className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700 transition hover:bg-red-100"
+                                  >
+                                    Reset to 0
+                                  </button>
+                                )}
                               </div>
                             </td>
                             <td className="py-3 text-right text-[12px] text-[#6E6D6A]">

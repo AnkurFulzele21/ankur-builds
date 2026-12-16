@@ -263,7 +263,7 @@ export function CheckpointDetailView({ dayNumber }: { dayNumber: number }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex-1 overflow-y-auto px-6 py-8 sm:px-10 lg:px-14">
             <div className="mx-auto w-full max-w-[920px]">
-              {!isUnlocked ? (
+              {!isUnlocked && !isCompleted ? (
                 /* Strict Direct-URL Time Lock Guard */
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] px-6 py-16 text-center">
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E5E7EB] bg-white text-[#111111] shadow-2xs">
@@ -597,7 +597,7 @@ export function CheckpointDetailView({ dayNumber }: { dayNumber: number }) {
             </div>
 
             <div>
-              {!isUnlocked ? (
+              {!isUnlocked && !isCompleted ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-1.5 text-[12.5px] font-semibold text-[#6B7280]">
                   <Lock className="h-3.5 w-3.5" />
                   Locked until {dayConfig.dateLabel}

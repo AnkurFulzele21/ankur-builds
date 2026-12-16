@@ -607,30 +607,37 @@ async function loadUnifiedSnapshot(): Promise<{
     tryReadDedicatedTables(),
   ]);
 
-  let merged = localFile;
-  if (Object.keys(legacyAccounts).length > 0) {
-    merged = mergeSnapshots(merged, {
-      ...emptySnapshot(),
-      accounts: legacyAccounts,
-    });
-  }
-  if (settingsRes.snapshot) {
-    merged = mergeSnapshots(merged, settingsRes.snapshot);
-  }
-  if (dedicatedRes.available && dedicatedRes.snapshot) {
-    // Dedicated tables hold authoritative submissions/reactions/questions when available; preserve local inbox
-    merged = mergeSnapshots(merged, dedicatedRes.snapshot);
-  }
-
+  let snapshot: ChallengeDbSnapshot;
   let backend: StorageBackend = "server-file";
-  if (dedicatedRes.available) {
+
+  if (dedicatedRes.available && dedicatedRes.snapshot) {
+    // Dedicated tables hold authoritative state; carry over inbox notifications if present
+    snapshot = {
+      ...dedicatedRes.snapshot,
+      inboxByUser:
+        settingsRes.snapshot?.inboxByUser &&
+        Object.keys(settingsRes.snapshot.inboxByUser).length > 0
+          ? settingsRes.snapshot.inboxByUser
+          : localFile.inboxByUser,
+    };
     backend = "supabase-tables";
   } else if (settingsRes.snapshot) {
+    // Supabase site_settings is authoritative when reachable so deletions never resurrect from /tmp
+    snapshot = settingsRes.snapshot;
     backend = "supabase-settings";
+  } else {
+    snapshot =
+      Object.keys(legacyAccounts).length > 0
+        ? mergeSnapshots(localFile, {
+            ...emptySnapshot(),
+            accounts: legacyAccounts,
+          })
+        : localFile;
+    backend = "server-file";
   }
 
   return {
-    snapshot: merged,
+    snapshot,
     backend,
     dedicatedAvailable: dedicatedRes.available,
   };
@@ -852,6 +859,12 @@ export async function deleteChallengeSubmission(params: {
     }
   }
 
+  if (Array.isArray(snapshot.inboxByUser[resolvedUserId])) {
+    snapshot.inboxByUser[resolvedUserId] = snapshot.inboxByUser[resolvedUserId].filter(
+      (msg) => !String(msg.id || "").startsWith(`chk-${params.day}-`)
+    );
+  }
+
   snapshot.updatedAt = new Date().toISOString();
 
   if (dedicatedAvailable) {
@@ -868,7 +881,69 @@ export async function deleteChallengeSubmission(params: {
     }
   }
 
-  await persistSnapshot(snapshot);
+  const backend = await persistSnapshot(snapshot);
+  if (!dedicatedAvailable && backend !== "supabase-settings") {
+    throw new Error(
+      "Unable to persist deletion to Supabase. Please sign in at /login or configure SUPABASE_SERVICE_ROLE_KEY."
+    );
+  }
+}
+
+export async function resetUserSubmissions(params: {
+  user: ApiChallengeUser;
+  targetUserId?: string;
+}): Promise<void> {
+  const { snapshot, dedicatedAvailable } = await loadUnifiedSnapshot();
+  const cleanEmail = params.user.email.trim().toLowerCase();
+  const isOrganizer = cleanEmail === ORGANIZER_EMAIL.toLowerCase();
+  const resolvedUserId =
+    params.targetUserId && isOrganizer
+      ? params.targetUserId
+      : snapshot.accounts[cleanEmail]?.id || params.user.id;
+
+  const removedIds = new Set<string>();
+  for (const [k, sub] of Object.entries(snapshot.submissions)) {
+    if (k.startsWith(`${resolvedUserId}:`) || sub?.userId === resolvedUserId) {
+      if (sub?.id) removedIds.add(sub.id);
+      delete snapshot.submissions[k];
+    }
+  }
+
+  if (removedIds.size > 0) {
+    for (const [rKey, reaction] of Object.entries(snapshot.reactions)) {
+      if (reaction && removedIds.has(reaction.submissionId)) {
+        delete snapshot.reactions[rKey];
+      }
+    }
+  }
+
+  if (Array.isArray(snapshot.inboxByUser[resolvedUserId])) {
+    snapshot.inboxByUser[resolvedUserId] = snapshot.inboxByUser[resolvedUserId].filter(
+      (msg) => !String(msg.id || "").startsWith("chk-")
+    );
+  }
+
+  snapshot.updatedAt = new Date().toISOString();
+
+  if (dedicatedAvailable) {
+    try {
+      const { client } = await getServerSupabase();
+      await client
+        .from("challenge_submissions")
+        .delete()
+        .eq("user_id", resolvedUserId)
+        .eq("challenge_slug", PROJECT_31_CONFIG.slug);
+    } catch {
+      // Snapshot still persists
+    }
+  }
+
+  const backend = await persistSnapshot(snapshot);
+  if (!dedicatedAvailable && backend !== "supabase-settings") {
+    throw new Error(
+      "Unable to persist reset to Supabase. Please sign in at /login or configure SUPABASE_SERVICE_ROLE_KEY."
+    );
+  }
 }
 
 export async function toggleChallengeReaction(params: {

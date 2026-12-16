@@ -17,6 +17,7 @@ import {
   Pin,
   Play,
   Plus,
+  RotateCcw,
   Search,
   Send,
   SlidersHorizontal,
@@ -32,10 +33,12 @@ import {
   createFeedPost,
   deleteFeedComment,
   deleteFeedPost,
+  deleteSubmission,
   getChallengeUser,
   getOrganizerPreviewMode,
   isChallengeOrganizer,
   loadChallengeState,
+  resetMySubmissions,
   setOrganizerPreviewMode,
   subscribeToChallengeUpdates,
   toggleFeedReaction,
@@ -100,6 +103,9 @@ export function ChallengeWorkspaceView() {
   const [now, setNow] = useState(() => new Date());
   const [tzLabel, setTzLabel] = useState("Local Time");
   const [organizerPreview, setOrganizerPreview] = useState(false);
+  const [untickingDay, setUntickingDay] = useState<number | null>(null);
+  const [resettingAll, setResettingAll] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     setTzLabel(getUserTimeZoneLabel());
@@ -154,6 +160,51 @@ export function ChallengeWorkspaceView() {
     const next = !organizerPreview;
     setOrganizerPreview(next);
     setOrganizerPreviewMode(state.user, next);
+  }
+
+  async function handleUntickDay(e: React.MouseEvent, day: number) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!state?.user) return;
+    setUntickingDay(day);
+    setActionError("");
+    const res = await deleteSubmission({ day });
+    if (res.error) {
+      setActionError(res.error);
+      setUntickingDay(null);
+      return;
+    }
+    if (res.state) {
+      setState(res.state);
+    } else {
+      await refreshState();
+    }
+    setUntickingDay(null);
+  }
+
+  async function handleResetAllMySubmissions() {
+    if (!state?.user || completedCount === 0) return;
+    if (
+      !window.confirm(
+        `Reset all ${completedCount} completed checkpoint${completedCount === 1 ? "" : "s"} back to 0?`
+      )
+    ) {
+      return;
+    }
+    setResettingAll(true);
+    setActionError("");
+    const res = await resetMySubmissions();
+    if (res.error) {
+      setActionError(res.error);
+      setResettingAll(false);
+      return;
+    }
+    if (res.state) {
+      setState(res.state);
+    } else {
+      await refreshState();
+    }
+    setResettingAll(false);
   }
 
   const totalDays = PROJECT_31_CONFIG.totalDays;
@@ -517,17 +568,41 @@ export function ChallengeWorkspaceView() {
                   </p>
                 </div>
 
-                {nextLocked && !organizerPreview && (
-                  <div className="shrink-0 rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] px-4 py-2 text-left sm:text-right">
-                    <p className="text-[11px] font-medium text-[#6B7280]">
-                      Next: Day {nextLocked.day}
-                    </p>
-                    <p className="text-[13px] font-semibold text-[#111111]">
-                      {formatLocalUnlockTime(nextLocked.day)}
-                    </p>
-                  </div>
-                )}
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {isChallengeOrganizer(state.user) && completedCount > 0 && (
+                    <button
+                      type="button"
+                      disabled={resettingAll}
+                      onClick={handleResetAllMySubmissions}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3.5 py-1.5 text-[12.5px] font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-60"
+                    >
+                      {resettingAll ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <RotateCcw className="h-3.5 w-3.5" />
+                      )}
+                      <span>Reset my progress to 0</span>
+                    </button>
+                  )}
+
+                  {nextLocked && !organizerPreview && (
+                    <div className="shrink-0 rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] px-4 py-2 text-left sm:text-right">
+                      <p className="text-[11px] font-medium text-[#6B7280]">
+                        Next: Day {nextLocked.day}
+                      </p>
+                      <p className="text-[13px] font-semibold text-[#111111]">
+                        {formatLocalUnlockTime(nextLocked.day)}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
+
+              {actionError && (
+                <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700">
+                  {actionError}
+                </div>
+              )}
 
               {/* Checkpoints Header + Filter Pills */}
               <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
@@ -578,7 +653,7 @@ export function ChallengeWorkspaceView() {
                     const isPastWindow =
                       !isDone && isUnlocked && isCheckpointLate(dayItem.day, now);
 
-                    if (!isUnlocked) {
+                    if (!isUnlocked && !isDone) {
                       return (
                         <div
                           key={dayItem.day}
@@ -677,17 +752,35 @@ export function ChallengeWorkspaceView() {
                           </div>
                         </div>
 
-                        <span
-                          className={`shrink-0 rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition ${
-                            isDone
-                              ? "bg-[#F3F4F6] text-[#111111] group-hover:bg-[#E5E7EB]"
-                              : isPastWindow
-                                ? "bg-amber-500 text-white group-hover:bg-amber-600"
-                                : "bg-[#111111] text-white group-hover:bg-[#262626]"
-                          }`}
-                        >
-                          {isDone ? "View" : isPastWindow ? "Submit Late" : "Start"}
-                        </span>
+                        <div className="flex shrink-0 items-center gap-2">
+                          {isDone && (
+                            <button
+                              type="button"
+                              disabled={untickingDay === dayItem.day}
+                              onClick={(e) => handleUntickDay(e, dayItem.day)}
+                              aria-label={`Untick Day ${dayItem.day}`}
+                              className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-[12px] font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-60"
+                            >
+                              {untickingDay === dayItem.day ? (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3 w-3" />
+                              )}
+                              <span>Untick</span>
+                            </button>
+                          )}
+                          <span
+                            className={`rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition ${
+                              isDone
+                                ? "bg-[#F3F4F6] text-[#111111] group-hover:bg-[#E5E7EB]"
+                                : isPastWindow
+                                  ? "bg-amber-500 text-white group-hover:bg-amber-600"
+                                  : "bg-[#111111] text-white group-hover:bg-[#262626]"
+                            }`}
+                          >
+                            {isDone ? "View" : isPastWindow ? "Submit Late" : "Start"}
+                          </span>
+                        </div>
                       </Link>
                     );
                   })

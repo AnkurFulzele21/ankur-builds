@@ -9,6 +9,7 @@ import {
   deleteChallengeSubmission,
   deleteFeedComment,
   getAdminChallengeInsights,
+  resetUserSubmissions,
   toggleAdminFeedPin,
 } from "@/lib/challenge/db";
 
@@ -171,6 +172,19 @@ export async function POST(request: Request) {
       await deleteChallengeSubmission({
         user: adminUser,
         day,
+        targetUserId: userId,
+      });
+      const insights = await getAdminChallengeInsights();
+      return NextResponse.json({ ok: true, insights });
+    }
+
+    if (action === "reset_user_submissions") {
+      const userId = String(body.userId || "").trim();
+      if (!userId) {
+        return NextResponse.json({ error: "Missing userId." }, { status: 400 });
+      }
+      await resetUserSubmissions({
+        user: adminUser,
         targetUserId: userId,
       });
       const insights = await getAdminChallengeInsights();
