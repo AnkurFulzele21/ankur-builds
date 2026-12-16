@@ -399,27 +399,27 @@ export function NewsletterLandingClient({
           </Link>
 
           <nav className="hidden items-center gap-7 font-display text-[14px] font-bold tracking-[-0.02em] text-[#0E1B2A]/80 md:flex">
-            <Link
-              href="/newsletter/inside"
+            <button
+              type="button"
               onClick={() => scrollToSection("inside-issues")}
               className="transition hover:text-[#F04E18]"
             >
               Inside
-            </Link>
-            <Link
-              href="/newsletter/what-you-get"
+            </button>
+            <button
+              type="button"
               onClick={() => scrollToSection("why-subscribe")}
               className="transition hover:text-[#F04E18]"
             >
               What You Get
-            </Link>
-            <Link
-              href="/newsletter/issues"
+            </button>
+            <button
+              type="button"
               onClick={() => scrollToSection("archive")}
               className="transition hover:text-[#F04E18]"
             >
               All Issues
-            </Link>
+            </button>
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -666,12 +666,12 @@ export function NewsletterLandingClient({
             }}
             className="absolute z-10 transition-all hover:z-[70]"
           >
-            <Link
-              href="/newsletter/issues"
+            <button
+              type="button"
               onClick={() => scrollToSection("archive")}
-              className="flex h-[44svh] min-h-[320px] w-[72vw] max-w-[320px] flex-col justify-between border border-[#D5C7B8] bg-[#F5EFE6] p-6 text-[#0E1B2A] shadow-[0_24px_44px_rgba(14,27,42,0.2)] transition-transform duration-200 hover:scale-105 sm:w-[26vw]"
+              className="flex h-[44svh] min-h-[320px] w-[72vw] max-w-[320px] flex-col justify-between border border-[#D5C7B8] bg-[#F5EFE6] p-6 text-left text-[#0E1B2A] shadow-[0_24px_44px_rgba(14,27,42,0.2)] transition-transform duration-200 hover:scale-105 sm:w-[26vw]"
             >
-              <div className="flex items-center justify-between border-b border-[#0E1B2A]/15 pb-2 font-display text-[12px] font-bold tracking-[-0.01em]">
+              <div className="flex w-full items-center justify-between border-b border-[#0E1B2A]/15 pb-2 font-display text-[12px] font-bold tracking-[-0.01em]">
                 <span>Every Wednesday · SaaS Story</span>
                 <span className="text-[#F04E18]">Free</span>
               </div>
@@ -687,7 +687,7 @@ export function NewsletterLandingClient({
                 How a solo builder went from a random shower thought to a live Stripe link in days
                 — exact stack, dumb mistakes, and paying users.
               </p>
-            </Link>
+            </button>
           </div>
 
           {/* 1: Center Framed Poster */}
@@ -697,12 +697,12 @@ export function NewsletterLandingClient({
             }}
             className="absolute z-20 transition-all hover:z-[70]"
           >
-            <Link
-              href="/newsletter/issues"
+            <button
+              type="button"
               onClick={() => scrollToSection("archive")}
-              className="flex h-[46svh] min-h-[340px] w-[74vw] max-w-[335px] flex-col justify-between border-[12px] border-[#0E1B2A] bg-white p-6 text-[#0E1B2A] shadow-[0_26px_48px_rgba(14,27,42,0.28)] transition-transform duration-200 hover:scale-105 sm:w-[27vw]"
+              className="flex h-[46svh] min-h-[340px] w-[74vw] max-w-[335px] flex-col justify-between border-[12px] border-[#0E1B2A] bg-white p-6 text-left text-[#0E1B2A] shadow-[0_26px_48px_rgba(14,27,42,0.28)] transition-transform duration-200 hover:scale-105 sm:w-[27vw]"
             >
-              <div className="text-center">
+              <div className="w-full text-center">
                 <span className="inline-block rounded-full bg-[#F04E18] px-3 py-1 font-display text-[12px] font-bold text-white">
                   Every Sunday · Weekend Brief
                 </span>
@@ -710,15 +710,15 @@ export function NewsletterLandingClient({
                   Your 5-Minute SaaS &amp; AI Cheat Sheet
                 </h3>
               </div>
-              <div className="my-2 border-y border-[#0E1B2A]/15 py-3.5 text-center text-[13.5px] leading-relaxed text-[#0E1B2A]/80">
+              <div className="my-2 w-full border-y border-[#0E1B2A]/15 py-3.5 text-center text-[13.5px] leading-relaxed text-[#0E1B2A]/80">
                 Trending SaaS news, SaaS of the Week, the Vibe Toolkit, plug-and-play Skills &amp;
                 GitHub Repos, and one Distribution Play before Monday hits.
               </div>
-              <div className="flex items-center justify-between font-display text-[13px] font-bold text-[#0E1B2A]">
+              <div className="flex w-full items-center justify-between font-display text-[13px] font-bold text-[#0E1B2A]">
                 <span>SaaS Vibes</span>
                 <span className="text-[#F04E18]">Read Now →</span>
               </div>
-            </Link>
+            </button>
           </div>
 
           {/* 2: Right Dispatch Card */}
@@ -728,12 +728,12 @@ export function NewsletterLandingClient({
             }}
             className="absolute z-25 transition-all hover:z-[70]"
           >
-            <Link
-              href="/newsletter/issues"
+            <button
+              type="button"
               onClick={() => scrollToSection("archive")}
-              className="flex h-[44svh] min-h-[325px] w-[72vw] max-w-[325px] flex-col justify-between border border-[#0E1B2A]/20 bg-[#FAF7F2] p-6 text-[#0E1B2A] shadow-[0_24px_44px_rgba(14,27,42,0.24)] transition-transform duration-200 hover:scale-105 sm:w-[26vw]"
+              className="flex h-[44svh] min-h-[325px] w-[72vw] max-w-[325px] flex-col justify-between border border-[#0E1B2A]/20 bg-[#FAF7F2] p-6 text-left text-[#0E1B2A] shadow-[0_24px_44px_rgba(14,27,42,0.24)] transition-transform duration-200 hover:scale-105 sm:w-[26vw]"
             >
-              <div className="bg-[#1D2D24] p-4 text-white">
+              <div className="w-full bg-[#1D2D24] p-4 text-white">
                 <p className="font-display text-[12px] font-bold text-[#F4A938]">
                   No Fluff · Zero Hype
                 </p>
@@ -750,10 +750,10 @@ export function NewsletterLandingClient({
                   Shipping small, useful software that solves real pain does.
                 </p>
               </div>
-              <div className="border-t-2 border-[#0E1B2A] pt-2.5 font-display text-base font-extrabold">
+              <div className="w-full border-t-2 border-[#0E1B2A] pt-2.5 font-display text-base font-extrabold">
                 Browse Archive →
               </div>
-            </Link>
+            </button>
           </div>
 
           {/* 3: Draggable Polaroid */}

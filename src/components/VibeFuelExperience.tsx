@@ -23,6 +23,11 @@ import { ScrollRevealText } from "@/components/ScrollRevealText";
 import { MicaelaFooter } from "@/components/MicaelaFooter";
 import type { SiteSettings } from "@/lib/beehiiv-db";
 
+import {
+  BLUEPRINT_PDF_PATH,
+  BLUEPRINT_TITLE,
+} from "@/lib/blueprint";
+
 gsap.registerPlugin(ScrollTrigger);
 
 const FOOTER_SETTINGS = {
@@ -65,6 +70,19 @@ const CATEGORIES: ResourceCategory[] = [
  * Any card with href === "#" or a GitHub URL can be swapped in 1 line when assets are uploaded.
  */
 const FUEL_RESOURCES: FuelResourceCard[] = [
+  {
+    id: "blueprint-micro-saas-pdf",
+    category: "Free Resources",
+    badge: "Free Field Guide · 22-Page PDF",
+    title: BLUEPRINT_TITLE,
+    subtitle:
+      "25 copy-paste prompts, Supabase & Stripe MCP configs, a 14-day sprint map, and the complete vault of free builder links.",
+    meta: "Free PDF · Instant Download",
+    href: BLUEPRINT_PDF_PATH,
+    bg: "#0E1B2A",
+    accent: "#F04E18",
+    icon: BookOpen,
+  },
   {
     id: "start-context-md",
     category: "How I Start",
@@ -429,6 +447,7 @@ export function VibeFuelExperience() {
             const isHovered = hoveredId === item.id;
             const tiltAngle = idx % 2 === 0 ? -3 : 3;
             const isExternal = item.href.startsWith("http");
+            const isPdf = item.href.endsWith(".pdf");
 
             const cardBody = (
               <div className="flex h-full flex-col justify-between">
@@ -464,7 +483,9 @@ export function VibeFuelExperience() {
                 </div>
 
                 <div className="mt-5 flex items-center justify-between border-t border-[#0E1B2A]/10 px-1 pt-3.5 font-display text-[13.5px] font-bold text-[#0E1B2A]">
-                  <span>{isExternal ? "Open on GitHub" : "Explore resource"}</span>
+                  <span>
+                    {isPdf ? "Read / Download PDF" : isExternal ? "Open on GitHub" : "Explore resource"}
+                  </span>
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
               </div>
@@ -489,7 +510,7 @@ export function VibeFuelExperience() {
                     : "border-[#0E1B2A] shadow-[5px_5px_0px_#0E1B2A]"
                 }`}
               >
-                {isExternal ? (
+                {isExternal || isPdf ? (
                   <a href={item.href} target="_blank" rel="noopener noreferrer" className="block h-full">
                     {cardBody}
                   </a>

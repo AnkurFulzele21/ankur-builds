@@ -1,5 +1,5 @@
-import { NewsletterLandingClient } from "@/components/NewsletterLandingClient";
+import { permanentRedirect } from "next/navigation";
 
 export default function NewsletterIssuesPage() {
-  return <NewsletterLandingClient initialSection="archive" />;
+  permanentRedirect("/newsletter");
 }

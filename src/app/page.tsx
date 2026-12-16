@@ -1,11 +1,11 @@
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { LandingExperience } from "@/components/LandingExperience";
 import type { NewsletterPostRow, PortfolioProjectRow, SiteSettings } from "@/lib/beehiiv-db";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function PortfolioHomePage() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const [settingsRes, projectsRes, postsRes, subCountRes] = await Promise.all([
     supabase.from("site_settings").select("*").eq("id", "default").maybeSingle(),
@@ -15,6 +15,7 @@ export default async function PortfolioHomePage() {
       .select("*")
       .eq("status", "published")
       .eq("publish_to_web", true)
+      .not("category", "in", "(__founder_pitch__,__sequence_ledger__)")
       .order("published_at", { ascending: false, nullsFirst: false })
       .limit(6),
     supabase.from("subscribers").select("id", { count: "exact", head: true }).eq("status", "active"),

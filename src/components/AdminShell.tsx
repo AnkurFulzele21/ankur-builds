@@ -16,6 +16,7 @@ import {
   Settings,
   Sparkles,
   TrendingUp,
+  Trophy,
   Users,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -47,6 +48,7 @@ export function AdminShell({
     { label: "Founder Pitches", href: "/admin/stories", icon: Inbox },
     { label: "Sequences", href: "/admin/sequences", icon: MailCheck },
     { label: "Audience", href: "/admin/subscribers", icon: Users },
+    { label: "Project 31", href: "/admin/challenge", icon: Trophy },
     { label: "Grow & Forms", href: "/admin/grow", icon: TrendingUp },
     { label: "Site & Settings", href: "/admin/settings", icon: Settings },
   ];
@@ -173,6 +175,16 @@ export function AdminShell({
               >
                 <FileText className="h-4 w-4 shrink-0" />
                 {!sidebarCollapsed && <span>Newsletter Archive</span>}
+              </Link>
+              <Link
+                href="/challenge"
+                title="Project 31 Landing"
+                className={`flex items-center rounded-xl py-2 text-[13px] text-[#6E6D6A] hover:bg-[#EFECE6] hover:text-[#0E1B2A] ${
+                  sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-3"
+                }`}
+              >
+                <Trophy className="h-4 w-4 shrink-0" />
+                {!sidebarCollapsed && <span>Challenge Page</span>}
               </Link>
             </div>
           </div>

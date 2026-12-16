@@ -1,5 +1,5 @@
-import { NewsletterLandingClient } from "@/components/NewsletterLandingClient";
+import { permanentRedirect } from "next/navigation";
 
 export default function NewsletterWhatYouGetPage() {
-  return <NewsletterLandingClient initialSection="why-subscribe" />;
+  permanentRedirect("/newsletter");
 }

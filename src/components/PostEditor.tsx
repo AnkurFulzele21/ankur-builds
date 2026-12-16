@@ -487,6 +487,18 @@ export function PostEditor({ initialPost }: { initialPost?: NewsletterPostRow | 
       postId = data.id;
     }
 
+    if (mode === "published" && publishToWeb) {
+      try {
+        await fetch("/api/seo/notify-publish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slug: finalSlug }),
+        });
+      } catch {
+        // Non-blocking SEO ping
+      }
+    }
+
     if (mode === "published" && sendEmail && postId) {
       try {
         const res = await fetch("/api/send-newsletter", {

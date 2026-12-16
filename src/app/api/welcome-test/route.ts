@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { buildWelcomeEmailPayload, type WelcomeEmailConfig } from "@/lib/welcome-email";
+import { getBlueprintEmailAttachments } from "@/lib/blueprint-server";
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
@@ -45,6 +48,7 @@ export async function POST(request: Request) {
       subscriberEmail: to,
       siteUrl,
     });
+    const blueprintAttachments = await getBlueprintEmailAttachments();
 
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -59,6 +63,9 @@ export async function POST(request: Request) {
         subject: `[Test] ${payload.subject}`,
         html: payload.html,
         text: payload.text,
+        ...(blueprintAttachments.length > 0
+          ? { attachments: blueprintAttachments }
+          : {}),
         headers: {
           "List-Unsubscribe": `<${payload.unsubUrl}>`,
           "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",

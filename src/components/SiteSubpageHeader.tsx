@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { label: "About Me", href: "/about" },
   { label: "Vibe Fuel", href: "/vibe-fuel" },
   { label: "Vibe Labs", href: "/vibe-labs" },
+  { label: "AI Wrapped", href: "/ai-wrapped" },
   { label: "Newsletter", href: "/newsletter" },
   { label: "Daily Grind", href: "/daily-grind" },
 ];

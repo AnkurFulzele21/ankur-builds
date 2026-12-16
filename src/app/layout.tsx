@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Geist } from "next/font/google";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -13,6 +17,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ankurfulzele.in"),
   alternates: {
     canonical: "/",
+    types: {
+      "application/rss+xml": "/newsletter/rss.xml",
+    },
   },
   title: "Ankur Fulzele — Ship SaaS on vibes.",
   description:
@@ -54,7 +61,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={cn("font-sans", geist.variable)}>
       <head>
         <meta name="color-scheme" content="light" />
         <meta name="msvalidate.01" content="207FE385AFD8E7DD66DB5705FF8DFEFF" />

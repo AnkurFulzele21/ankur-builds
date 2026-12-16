@@ -4,6 +4,9 @@ import { NewsletterScrollReset } from "@/components/NewsletterScrollReset";
 export const metadata: Metadata = {
   alternates: {
     canonical: "/newsletter",
+    types: {
+      "application/rss+xml": "/newsletter/rss.xml",
+    },
   },
   title: "SaaS Vibes — Ship SaaS on vibes.",
   description:

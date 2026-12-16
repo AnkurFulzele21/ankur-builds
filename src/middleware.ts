@@ -27,14 +27,12 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (request.nextUrl.pathname.startsWith("/admin")) {
-    const allowedEmails = (process.env.ADMIN_EMAIL || "")
+    const rawAdminEmails = (process.env.ADMIN_EMAIL || "ankurfulzele867@gmail.com")
       .split(",")
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
     const userEmail = user?.email?.toLowerCase() || "";
-    const isAuthorized =
-      Boolean(user) &&
-      (allowedEmails.length === 0 || allowedEmails.includes(userEmail));
+    const isAuthorized = Boolean(user) && rawAdminEmails.includes(userEmail);
 
     if (!isAuthorized) {
       const loginUrl = request.nextUrl.clone();
@@ -51,5 +49,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/admin/:path*"],
 };

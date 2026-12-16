@@ -215,22 +215,20 @@ export function VibeCodeFastExperience() {
                   <button
                     type="button"
                     onClick={() => setTier("standard")}
-                    className={`rounded-lg py-2 text-[13px] font-bold transition ${
-                      tier === "standard"
+                    className={`rounded-lg py-2 text-[13px] font-bold transition ${tier === "standard"
                         ? "bg-white text-[#292F7B] shadow-2xs"
                         : "text-[#6B7280] hover:text-[#212121]"
-                    }`}
+                      }`}
                   >
                     Standard
                   </button>
                   <button
                     type="button"
                     onClick={() => setTier("pro")}
-                    className={`rounded-lg py-2 text-[13px] font-bold transition ${
-                      tier === "pro"
+                    className={`rounded-lg py-2 text-[13px] font-bold transition ${tier === "pro"
                         ? "bg-[#4751D2] text-white shadow-2xs"
                         : "text-[#6B7280] hover:text-[#212121]"
-                    }`}
+                      }`}
                   >
                     Pro + Boilerplates
                   </button>
@@ -249,11 +247,10 @@ export function VibeCodeFastExperience() {
                   <button
                     type="button"
                     onClick={() => setCouponApplied((v) => !v)}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-bold transition ${
-                      couponApplied
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-bold transition ${couponApplied
                         ? "bg-emerald-50 text-emerald-700"
                         : "bg-[#F4F5FC] text-[#4751D2]"
-                    }`}
+                      }`}
                   >
                     <Tag className="h-3 w-3" />
                     {couponApplied ? "VIBE50 (50% OFF)" : "Apply VIBE50"}
@@ -343,9 +340,8 @@ export function VibeCodeFastExperience() {
                       {mod.duration}
                     </span>
                     <ChevronDown
-                      className={`h-4 w-4 text-[#33387E] transition-transform ${
-                        open ? "rotate-180" : ""
-                      }`}
+                      className={`h-4 w-4 text-[#33387E] transition-transform ${open ? "rotate-180" : ""
+                        }`}
                     />
                   </div>
                 </button>
@@ -408,9 +404,8 @@ export function VibeCodeFastExperience() {
                   >
                     <span>{item.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#4751D2] transition-transform ${
-                        open ? "rotate-180" : ""
-                      }`}
+                      className={`h-4 w-4 shrink-0 text-[#4751D2] transition-transform ${open ? "rotate-180" : ""
+                        }`}
                     />
                   </button>
                   {open && (

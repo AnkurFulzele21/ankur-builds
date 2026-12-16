@@ -1,11 +1,11 @@
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { NewsletterLandingClient } from "@/components/NewsletterLandingClient";
 import type { NewsletterPostRow } from "@/lib/beehiiv-db";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function NewsletterPage() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const [postsRes, subRes] = await Promise.all([
     supabase
       .from("newsletter_posts")

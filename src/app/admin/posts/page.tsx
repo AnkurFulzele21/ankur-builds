@@ -66,6 +66,11 @@ export default function BeehiivAdminPostsPage() {
     const supabase = createClient();
     await supabase.from("newsletter_posts").delete().eq("id", post.id);
     setPosts((prev) => prev.filter((p) => p.id !== post.id));
+    fetch("/api/seo/notify-publish", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: post.slug, deleted: true }),
+    }).catch(() => {});
     notify("Post deleted.");
   }
 

@@ -1,3 +1,9 @@
+import {
+  BLUEPRINT_PDF_PATH,
+  renderBlueprintEmailCardHtml,
+  renderBlueprintEmailText,
+} from "@/lib/blueprint";
+
 export type SequenceAudience = "all" | "newsletter-hero" | "newsletter-bottom" | "embed-form" | "tag";
 export type SequenceTrigger = "on_subscribe" | "on_tag" | "manual";
 
@@ -58,17 +64,17 @@ export const DEFAULT_7DAY_SEQUENCE: EmailSequenceConfig = {
       id: "seq-day-0",
       day: 0,
       enabled: true,
-      subject: "Welcome to SaaS Vibes (and your AI Builder Vault)",
+      subject: "Welcome to SaaS Vibes + Your Free Micro-SaaS Blueprint (PDF)",
       previewText:
-        "Two emails a week. Zero VC fluff. Plus your 7-day shipping sprint starts tomorrow.",
+        "Your 22-page Micro-SaaS Field Guide + 25 prompts are inside (and attached as a PDF).",
       greeting: "Hey {{first_name | builder}},",
       body: `Welcome to SaaS Vibes.
 
 You just joined a corner of the internet for people who are tired of watching 45-minute AI tutorials and actually want to ship software that pays.
 
-Here's what's about to happen:
+Here's what's unlocked for you right now:
 
-1. Your free AI Builder Vault is unlocked. Inside you'll find my starter prompts, .cursorrules setup, and the exact stack I use to go from idea to deployed app fast.
+1. Your Free 22-Page Micro-SaaS Blueprint ("How to Build a Successful Micro SaaS and Ship It in Weeks") is below and attached to this email as a PDF — with 25 copy-paste prompts, Supabase & Stripe MCP configs, and the 14-day sprint map.
 2. Every Wednesday: You get The SaaS Story—a deep teardown of how a solo founder vibe-coded a real micro-SaaS in days and got people to pull out their credit cards.
 3. Every Sunday: You get The Weekend Brief—5 minutes covering Trending SaaS News, SaaS of the Week, Vibe Toolkit, Skills & Repos, and one Distribution Play before Monday hits.
 
@@ -83,8 +89,8 @@ Tomorrow's email drops at 9 AM: why 90% of AI builders never leave localhost—a
 Vibe. Ship. Repeat.
 Ankur Fulzele
 Founder, SaaS Vibes | @AnkurBuilds`,
-      ctaLabel: "Open Your Free AI Builder Vault →",
-      ctaUrl: "/newsletter",
+      ctaLabel: "Download Free Micro-SaaS Blueprint (PDF) →",
+      ctaUrl: BLUEPRINT_PDF_PATH,
     },
     {
       id: "seq-day-1",
@@ -506,6 +512,8 @@ export function buildSequenceStepPayload(params: {
     step.ctaUrl.startsWith("http://") || step.ctaUrl.startsWith("https://")
       ? step.ctaUrl
       : `${safeBase}${step.ctaUrl.startsWith("/") ? "" : "/"}${step.ctaUrl}`;
+  const blueprintUrl = `${safeBase}${BLUEPRINT_PDF_PATH}`;
+  const includeBlueprint = step.day === 0;
   const unsubUrl = `${safeBase}/api/unsubscribe?email=${encodeURIComponent(subscriberEmail)}`;
 
   const escapeHtml = (s: string) =>
@@ -552,8 +560,9 @@ export function buildSequenceStepPayload(params: {
         greeting
       )}</h1>
       ${htmlParagraphs}
+      ${includeBlueprint ? renderBlueprintEmailCardHtml(blueprintUrl) : ""}
       ${
-        step.ctaLabel
+        step.ctaLabel && !(includeBlueprint && resolvedCtaUrl === blueprintUrl)
           ? `<div style="margin:22px 0 8px;">
         <a href="${resolvedCtaUrl}" style="display:inline-block;background:#F04E18;color:#FFFFFF;font-size:14px;font-weight:700;padding:12px 22px;border-radius:10px;text-decoration:none;">${escapeHtml(
           step.ctaLabel
@@ -579,7 +588,11 @@ export function buildSequenceStepPayload(params: {
 </html>`;
 
   const text = `${greeting}\n\n${interpolatedBody}\n\n${
-    step.ctaLabel ? `${step.ctaLabel}: ${resolvedCtaUrl}\n\n` : ""
+    includeBlueprint ? `${renderBlueprintEmailText(blueprintUrl)}\n\n` : ""
+  }${
+    step.ctaLabel && !(includeBlueprint && resolvedCtaUrl === blueprintUrl)
+      ? `${step.ctaLabel}: ${resolvedCtaUrl}\n\n`
+      : ""
   }---\nSaaS Vibes · Ankur Fulzele\nUnsubscribe: ${unsubUrl}`;
 
   return {

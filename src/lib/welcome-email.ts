@@ -1,3 +1,9 @@
+import {
+  BLUEPRINT_PDF_PATH,
+  renderBlueprintEmailCardHtml,
+  renderBlueprintEmailText,
+} from "@/lib/blueprint";
+
 export interface WelcomeEmailConfig {
   enabled: boolean;
   subject: string;
@@ -9,16 +15,18 @@ export interface WelcomeEmailConfig {
 
 export const DEFAULT_WELCOME_EMAIL: WelcomeEmailConfig = {
   enabled: true,
-  subject: "Welcome to SaaS Vibes — glad you're here 🚀",
+  subject: "Welcome to SaaS Vibes + Your Free Micro-SaaS Blueprint 🚀",
   greeting: "Hey {{name}}, welcome to SaaS Vibes!",
-  body: `You're officially in. Every week I send two zero-fluff issues straight from the lab:
+  body: `You're officially in. As a thank-you for subscribing, I included your free 22-page field guide ("How to Build a Successful Micro SaaS and Ship It in Weeks") right below and attached as a PDF — complete with 25 copy-paste prompts, Supabase & Stripe MCP configs, and a 14-day shipping map.
+
+Every week I also send two zero-fluff issues straight from the lab:
 
 • Weekday Brief — Deep-dive stories on how solo founders vibe-code, market, and scale micro-SaaS to millions.
 • Weekend Brief — 5 scannable cards: Trending in SaaS, SaaS of the Week, Vibe Toolkit, Skills & Repos, and a Monday Distribution Play.
 
 Quick favor: hit reply and tell me what you're building right now. I read every single email — and replying tells Gmail to keep SaaS Vibes in your Primary inbox.`,
-  ctaLabel: "Read Latest Issues →",
-  ctaUrl: "/newsletter",
+  ctaLabel: "Download Free Micro-SaaS Blueprint (PDF) →",
+  ctaUrl: BLUEPRINT_PDF_PATH,
 };
 
 /**
@@ -67,6 +75,7 @@ export function buildWelcomeEmailPayload(params: {
     config.ctaUrl.startsWith("http://") || config.ctaUrl.startsWith("https://")
       ? config.ctaUrl
       : `${safeBase}${config.ctaUrl.startsWith("/") ? "" : "/"}${config.ctaUrl}`;
+  const blueprintUrl = `${safeBase}${BLUEPRINT_PDF_PATH}`;
   const unsubUrl = `${safeBase}/api/unsubscribe?email=${encodeURIComponent(subscriberEmail)}`;
 
   const paragraphs = config.body
@@ -98,8 +107,9 @@ export function buildWelcomeEmailPayload(params: {
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")}</h1>
       ${htmlParagraphs}
+      ${renderBlueprintEmailCardHtml(blueprintUrl)}
       ${
-        config.ctaLabel
+        config.ctaLabel && resolvedCtaUrl !== blueprintUrl
           ? `<div style="margin:22px 0 8px;">
         <a href="${resolvedCtaUrl}" style="display:inline-block;background:#F04E18;color:#FFFFFF;font-size:14px;font-weight:700;padding:12px 22px;border-radius:10px;text-decoration:none;">${config.ctaLabel}</a>
       </div>`
@@ -122,8 +132,10 @@ export function buildWelcomeEmailPayload(params: {
 </body>
 </html>`;
 
-  const text = `${greeting}\n\n${config.body}\n\n${
-    config.ctaLabel ? `${config.ctaLabel}: ${resolvedCtaUrl}\n\n` : ""
+  const text = `${greeting}\n\n${config.body}\n\n${renderBlueprintEmailText(blueprintUrl)}\n\n${
+    config.ctaLabel && resolvedCtaUrl !== blueprintUrl
+      ? `${config.ctaLabel}: ${resolvedCtaUrl}\n\n`
+      : ""
   }---\nSaaS Vibes · Ankur Fulzele\nUnsubscribe: ${unsubUrl}`;
 
   return {

@@ -1,23 +1,54 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, ChevronDown, HelpCircle, Loader2, X } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  Award,
+  Calendar,
+  ChevronDown,
+  Clock,
+  Flame,
+  Layers,
+  ListChecks,
+  Play,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import {
+  CHALLENGE_HUB_CONFIG,
+  PROJECT_31_CONFIG,
+  PROJECT_31_LANDING_COPY,
+} from "@/lib/challenge/config";
+import {
+  formatUnlockCountdown,
+  getCheckpointUnlockDate,
+  getUserTimeZoneLabel,
+} from "@/lib/challenge/schedule";
+import { Project31CoverArt } from "@/components/challenge/ChallengeCoverArt";
+import { ChallengeLightboxModal } from "@/components/challenge/ChallengeLightboxModal";
 
-// Jan 1, 2027 00:00:00 IST (UTC+05:30)
-const LAUNCH_TIMESTAMP = new Date("2027-01-01T00:00:00+05:30").getTime();
-
-function useCountdown() {
-  const [left, setLeft] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
+export function ChallengeExperience() {
+  const router = useRouter();
+  const [heroEmail, setHeroEmail] = useState("");
+  const [footerEmail, setFooterEmail] = useState("");
+  const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
+  const [tzLabel, setTzLabel] = useState("Local Time");
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   useEffect(() => {
+    setTzLabel(getUserTimeZoneLabel());
     const update = () => {
-      const diff = Math.max(0, LAUNCH_TIMESTAMP - Date.now());
-      setLeft({
-        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-        mins: Math.floor((diff / (1000 * 60)) % 60),
-        secs: Math.floor((diff / 1000) % 60),
+      const unlockMs = getCheckpointUnlockDate(1).getTime();
+      const diff = Math.max(0, unlockMs - Date.now());
+      const formatted = formatUnlockCountdown(diff);
+      setCountdown({
+        days: formatted.days,
+        hours: formatted.hours,
+        mins: formatted.mins,
+        secs: formatted.secs,
       });
     };
     update();
@@ -25,230 +56,414 @@ function useCountdown() {
     return () => window.clearInterval(id);
   }, []);
 
-  return left;
-}
-
-const FAQS = [
-  {
-    q: "What is the Jan 1 SaaS Challenge?",
-    a: "A free 30-day sprint starting January 1, 2027. You start from zero, build a real micro-SaaS using AI / vibe coding, wire up a payment link, and ship it live by January 30.",
-  },
-  {
-    q: "How are winners picked?",
-    a: "Top builds are reviewed manually based on real execution: brand-new product built in Jan 2027, live public URL, 60-second unedited demo video, and working checkout or paying users.",
-  },
-  {
-    q: "What do winners get?",
-    a: "Top 3 builders get a dedicated Wednesday feature issue in the SaaS Vibes newsletter, a spotlight on ankurfulzele.in, and a 1:1 growth & distribution teardown.",
-  },
-  {
-    q: "Do I need to be a senior developer?",
-    a: "No. You'll get the exact /vibe-fuel starter stack, CONTEXT.md rules, and daily 5–10 minute lessons inside the challenge portal so you never get stuck in setup hell.",
-  },
-  {
-    q: "What are the rules?",
-    a: "Free for everyone. One entry per person. Existing products or old codebases don't count — your domain/app must launch fresh in January 2027.",
-  },
-];
-
-export function ChallengeExperience() {
-  const countdown = useCountdown();
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
-  const [faqOpen, setFaqOpen] = useState(false);
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
-
-  async function handleJoin(e: React.FormEvent) {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setStatus("loading");
-    setMessage("");
-
-    try {
-      const res = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email.trim(),
-          source: "challenge-2027",
-          tags: ["jan-2027-challenge"],
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not join waitlist.");
-
-      setStatus("success");
-      setMessage(
-        data.added === false
-          ? "You're already on the Jan 1 waitlist — see you at kickoff!"
-          : "You're in! Check your inbox for your waitlist confirmation."
-      );
-      setEmail("");
-    } catch (err) {
-      setStatus("error");
-      setMessage(err instanceof Error ? err.message : "Something went wrong.");
-    }
+  function navigateToSignup(rawEmail: string) {
+    const trimmed = rawEmail.trim();
+    const target = trimmed
+      ? `/challenge/auth?mode=signup&email=${encodeURIComponent(trimmed)}`
+      : "/challenge/auth?mode=signup";
+    router.push(target);
   }
 
+  const sprintIcons = [ListChecks, Flame, Layers, Award];
+
   return (
-    <main className="relative flex min-h-[100svh] flex-col items-center justify-center bg-[#0E1B2A] px-5 py-12 text-[#F8EAE0] selection:bg-[#F04E18] selection:text-white">
-      <div className="mx-auto w-full max-w-xl text-center">
-        {/* Minimal Organizer Line */}
-        <p className="font-display text-[13.5px] font-bold text-[#F8EAE0]/65">
-          Jan 1 – Jan 30, 2027 · By{" "}
-          <span className="text-[#F8EAE0]">Ankur Fulzele</span>
-        </p>
-
-        {/* Clean Countdown */}
-        <div className="mx-auto mt-6 grid max-w-sm grid-cols-4 gap-2.5">
-          {[
-            { label: "Days", value: countdown.days },
-            { label: "Hrs", value: countdown.hours },
-            { label: "Mins", value: countdown.mins },
-            { label: "Secs", value: countdown.secs },
-          ].map((u) => (
-            <div
-              key={u.label}
-              className="rounded-xl border border-white/12 bg-white/[0.04] px-2 py-2.5"
-            >
-              <p className="font-display text-2xl font-extrabold leading-none text-white sm:text-3xl">
-                {String(u.value).padStart(2, "0")}
-              </p>
-              <p className="mt-1 font-display text-[11px] font-semibold text-[#F8EAE0]/55">
-                {u.label}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Punchy Centered Headline */}
-        <h1 className="mt-8 font-display text-[clamp(2.2rem,5.5vw,3.6rem)] font-extrabold leading-[1.03] tracking-[-0.04em] text-white">
-          Build &amp; ship your first SaaS in{" "}
-          <span className="text-[#F04E18]">30 days.</span>
-        </h1>
-
-        <p className="mx-auto mt-4 max-w-md font-display text-[15.5px] leading-relaxed text-[#F8EAE0]/75 sm:text-[17px]">
-          Stop making &ldquo;learn AI&rdquo; your 2027 resolution. Start from zero on Jan 1, ship
-          a real product with a payment link, and compete for the{" "}
-          <strong className="text-white">SaaS Vibes</strong> spotlight.
-        </p>
-
-        {/* Simple 1-Field Email Waitlist Form */}
-        <div className="mx-auto mt-8 max-w-md">
-          {status === "success" ? (
-            <div className="flex items-center justify-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-5 py-4 font-display text-[14.5px] font-bold text-emerald-200">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
-              <span>{message}</span>
-            </div>
-          ) : (
-            <form onSubmit={handleJoin} className="flex flex-col gap-2.5 sm:flex-row">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                className="h-12 flex-1 rounded-xl border border-white/15 bg-white px-4 font-display text-[14.5px] font-medium text-[#0E1B2A] placeholder:text-[#0E1B2A]/45 focus:border-[#F04E18] focus:outline-none"
+    <div className="min-h-screen bg-white text-[#111111] selection:bg-[#111111] selection:text-white">
+      {/* Sticky Top Bar matching Inside-Portal Chrome */}
+      <header className="sticky top-0 z-40 h-14 border-b border-[#EBEBEB] bg-white">
+        <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between px-6 sm:px-10 lg:px-14">
+          <Link
+            href="/challenge"
+            className="flex items-center gap-2.5 text-[15px] font-bold tracking-tight text-[#111111]"
+          >
+            <span className="flex h-9 w-14 items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#0D1624] p-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={CHALLENGE_HUB_CONFIG.logoUrl}
+                alt={CHALLENGE_HUB_CONFIG.name}
+                className="h-full w-full object-contain"
               />
-              <button
-                type="submit"
-                disabled={status === "loading"}
-                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F04E18] px-6 font-display text-[14.5px] font-extrabold text-white transition hover:bg-[#ff5d28] disabled:opacity-60"
-              >
-                {status === "loading" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <>
-                    Join Challenge
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </button>
-            </form>
-          )}
+            </span>
+            <span>{CHALLENGE_HUB_CONFIG.name}</span>
+            <span className="hidden rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563] sm:inline-block">
+              Project 31
+            </span>
+          </Link>
 
-          {status === "error" && (
-            <p className="mt-2.5 font-display text-[13px] font-bold text-[#F4A938]">{message}</p>
-          )}
-
-          <p className="mt-3 font-display text-[12.5px] font-medium text-[#F8EAE0]/55">
-            Free for everyone. One entry per person.
-          </p>
-        </div>
-
-        {/* Question Trigger */}
-        <div className="mt-8">
-          <button
-            type="button"
-            onClick={() => setFaqOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 font-display text-[13px] font-bold text-[#F8EAE0]/80 transition hover:border-white/35 hover:text-white"
-          >
-            <HelpCircle className="h-3.5 w-3.5 text-[#F04E18]" />
-            I have a question
-          </button>
-        </div>
-      </div>
-
-      {/* Minimal FAQ Modal */}
-      <AnimatePresence>
-        {faqOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setFaqOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/15 bg-[#122235] p-6 text-left text-[#F8EAE0] shadow-2xl"
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/challenge/auth?mode=login"
+              className="rounded-full border border-[#E5E7EB] bg-white px-4 py-1.5 text-[13px] font-semibold text-[#111111] transition hover:bg-[#F9FAFB]"
             >
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <h2 className="font-display text-lg font-extrabold text-white">Questions</h2>
+              Log in
+            </Link>
+            <Link
+              href="/challenge/auth?mode=signup"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-[13px] font-semibold text-white transition hover:bg-[#262626]"
+            >
+              Join Free
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* SECTION 1: ABOVE THE FOLD — FULL-SCREEN DARK #111111 HERO */}
+      <section className="relative flex min-h-[calc(100svh-56px)] w-full flex-col justify-center bg-[#111111] text-white">
+        <div className="mx-auto w-full max-w-[1400px] px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] xl:gap-16">
+            {/* Left Headline + Countdown + Direct Signup Opt-In */}
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-[12px] font-semibold tracking-wide text-white/85">
+                <Calendar className="h-3.5 w-3.5 text-[#22C55E]" />
+                {PROJECT_31_LANDING_COPY.badge}
+              </span>
+
+              <h1 className="mt-6 text-[clamp(1.95rem,3.35vw,2.95rem)] font-bold leading-[1.09] tracking-[-0.03em] text-white">
+                {PROJECT_31_LANDING_COPY.headline}
+              </h1>
+
+              <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-white/75 sm:text-[17.5px]">
+                {PROJECT_31_LANDING_COPY.subheadline}
+              </p>
+
+              {/* Countdown */}
+              <div className="mt-8 grid max-w-lg grid-cols-4 gap-3">
+                {[
+                  { label: "Days", value: countdown.days },
+                  { label: "Hrs", value: countdown.hours },
+                  { label: "Mins", value: countdown.mins },
+                  { label: "Secs", value: countdown.secs },
+                ].map((u) => (
+                  <div
+                    key={u.label}
+                    className="rounded-xl border border-white/12 bg-white/[0.05] px-3 py-3.5 text-center"
+                  >
+                    <p className="text-2xl font-bold leading-none tabular-nums text-white sm:text-[28px]">
+                      {String(u.value).padStart(2, "0")}
+                    </p>
+                    <p className="mt-1.5 text-[11.5px] font-medium text-white/55">{u.label}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] text-white/55">
+                <Clock className="h-3.5 w-3.5 text-[#22C55E]" />
+                Day 1 Unlocks Jan 1, 2027 at 12:00 PM ({tzLabel})
+              </p>
+
+              {/* Opt-In Form -> Instant Free Access */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  navigateToSignup(heroEmail);
+                }}
+                className="mt-7 flex max-w-2xl flex-col gap-3 sm:flex-row"
+              >
+                <input
+                  type="email"
+                  value={heroEmail}
+                  onChange={(e) => setHeroEmail(e.target.value)}
+                  placeholder={PROJECT_31_LANDING_COPY.heroEmailPlaceholder}
+                  className="h-12 flex-1 rounded-full border border-white/15 bg-white px-5 text-[14px] font-medium text-[#111111] placeholder:text-[#9CA3AF] focus:outline-none"
+                />
                 <button
-                  type="button"
-                  onClick={() => setFaqOpen(false)}
-                  className="rounded-lg p-1.5 text-[#F8EAE0]/70 hover:bg-white/10 hover:text-white"
-                  aria-label="Close questions"
+                  type="submit"
+                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#22C55E] px-7 text-[13.5px] font-bold tracking-tight text-[#052E16] transition hover:bg-[#4ADE80]"
                 >
-                  <X className="h-4 w-4" />
+                  <span>{PROJECT_31_LANDING_COPY.heroCta}</span>
+                  <ArrowRight className="h-4 w-4" />
                 </button>
+              </form>
+
+              <p className="mt-3.5 text-[13px] text-white/60">
+                {PROJECT_31_LANDING_COPY.heroMicroCopy} Already joined?{" "}
+                <Link
+                  href="/challenge/auth?mode=login"
+                  className="font-semibold text-white underline underline-offset-4 hover:text-[#4ADE80]"
+                >
+                  Sign in here
+                </Link>
+              </p>
+            </div>
+
+            {/* Right Interactive VSL Video Player Card */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label="Watch Project 31 VSL video"
+                className="group relative aspect-video w-full overflow-hidden rounded-2xl border border-white/15 bg-[#1B1B1E] text-left shadow-2xl focus:outline-none"
+              >
+                {PROJECT_31_CONFIG.heroVideoPosterUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={PROJECT_31_CONFIG.heroVideoPosterUrl}
+                    alt="Project 31 Launch Video"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                  />
+                ) : (
+                  <Project31CoverArt />
+                )}
+
+                <div className="absolute inset-0 bg-black/25 transition group-hover:bg-black/15" />
+
+                <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-xs ring-1 ring-white/25 transition group-hover:scale-105 group-hover:bg-black/80">
+                  <Play className="ml-0.5 h-7 w-7 fill-white text-white" />
+                </span>
+
+                <span className="absolute bottom-4 left-4 rounded-full bg-black/70 px-3.5 py-1 text-[11.5px] font-semibold text-white/90">
+                  60s Cohort Intro
+                </span>
+                <span className="absolute bottom-4 right-4 rounded-md bg-black/70 px-2.5 py-0.5 text-[12px] font-semibold tabular-nums text-white/90">
+                  1/2
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="pointer-events-none hidden justify-center pb-5 lg:flex">
+          <span className="text-[12px] font-medium tracking-wide text-white/45">
+            Scroll to explore ↓
+          </span>
+        </div>
+      </section>
+
+      {/* MAIN PURE WHITE EDITORIAL BODY */}
+      <main className="mx-auto max-w-[1400px] px-6 py-14 sm:px-10 lg:px-14 lg:py-16">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.45fr_0.55fr]">
+          {/* Left Editorial Column (Sections 2, 3, 4, 5) */}
+          <div className="space-y-14">
+            {/* SECTION 2 — SHINE A FLOODLIGHT ON THE PROBLEM */}
+            <section className="rounded-2xl border border-[#EAEAEA] bg-white p-6 sm:p-8">
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                The Real Bottleneck
+              </p>
+              <h2 className="mt-2 text-[22px] font-bold tracking-tight text-[#111111] sm:text-[26px]">
+                {PROJECT_31_LANDING_COPY.problem.headline}
+              </h2>
+
+              <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-[#374151]">
+                {PROJECT_31_LANDING_COPY.problem.paragraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
               </div>
 
-              <div className="mt-3 divide-y divide-white/10">
-                {FAQS.map((item, idx) => {
+              <div className="mt-6 rounded-xl border-l-4 border-[#111111] bg-[#FAFAFA] px-5 py-4 text-[15px] font-semibold text-[#111111]">
+                {PROJECT_31_LANDING_COPY.problem.callout}
+              </div>
+            </section>
+
+            {/* SECTION 3 — INTRODUCING PROJECT 31 + 4 SPRINT PILLARS */}
+            <section>
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-[#16A34A]">
+                How Project 31 Works
+              </p>
+              <h2 className="mt-2 text-[22px] font-bold tracking-tight text-[#111111] sm:text-[26px]">
+                {PROJECT_31_LANDING_COPY.vehicle.headline}
+              </h2>
+
+              <div className="mt-4 space-y-3.5 text-[15px] leading-relaxed text-[#374151]">
+                {PROJECT_31_LANDING_COPY.vehicle.intro.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+              </div>
+
+              <h3 className="mt-8 text-[16px] font-bold text-[#111111]">
+                {PROJECT_31_LANDING_COPY.vehicle.subheadline}
+              </h3>
+
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {PROJECT_31_LANDING_COPY.vehicle.highlights.map((item, idx) => {
+                  const Icon = sprintIcons[idx % sprintIcons.length];
+                  return (
+                    <div
+                      key={item.title}
+                      className="rounded-2xl border border-[#EAEAEA] bg-white p-5 transition hover:border-[#D4D4D8]"
+                    >
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F3F4F6] text-[#111111]">
+                        <Icon className="h-4.5 w-4.5" />
+                      </div>
+                      <h4 className="mt-4 text-[15px] font-bold text-[#111111]">{item.title}</h4>
+                      <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#6B7280]">
+                        {item.description}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* SECTION 4 — WHO IS LEADING THIS */}
+            <section className="rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-6 sm:p-8">
+              <div className="flex items-center gap-3.5">
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#E5E7EB] bg-[#111111]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={PROJECT_31_CONFIG.organizer.avatarUrl}
+                    alt={PROJECT_31_CONFIG.organizer.name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div>
+                  <p className="text-[12px] font-medium text-[#6B7280]">
+                    Your Host &amp; Accountability Partner
+                  </p>
+                  <h2 className="text-[20px] font-bold tracking-tight text-[#111111] sm:text-[22px]">
+                    {PROJECT_31_LANDING_COPY.leader.headline}
+                  </h2>
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-3.5 text-[14.5px] leading-relaxed text-[#374151]">
+                {PROJECT_31_LANDING_COPY.leader.paragraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+              </div>
+            </section>
+
+            {/* SECTION 5 — FAQ */}
+            <section className="border-t border-[#EFEFEF] pt-10">
+              <h2 className="text-[20px] font-bold tracking-tight text-[#111111]">
+                Frequently Asked Questions
+              </h2>
+
+              <div className="mt-4 divide-y divide-[#F3F4F6] rounded-2xl border border-[#EAEAEA] bg-white px-5">
+                {PROJECT_31_LANDING_COPY.faqs.map((faq, idx) => {
                   const open = openFaqIdx === idx;
                   return (
-                    <div key={item.q} className="py-3">
+                    <div key={faq.q} className="py-4">
                       <button
                         type="button"
                         onClick={() => setOpenFaqIdx(open ? null : idx)}
-                        className="flex w-full items-center justify-between gap-3 text-left font-display text-[14.5px] font-bold text-white"
+                        className="flex w-full items-center justify-between gap-4 text-left text-[14.5px] font-semibold text-[#111111]"
                       >
-                        <span>{item.q}</span>
+                        <span>{faq.q}</span>
                         <ChevronDown
-                          className={`h-4 w-4 shrink-0 transition-transform ${
-                            open ? "rotate-180 text-[#F04E18]" : "text-[#F8EAE0]/50"
+                          className={`h-4 w-4 shrink-0 text-[#6B7280] transition-transform ${
+                            open ? "rotate-180 text-[#111111]" : ""
                           }`}
                         />
                       </button>
                       {open && (
-                        <p className="mt-2 font-display text-[13.5px] leading-relaxed text-[#F8EAE0]/75">
-                          {item.a}
+                        <p className="mt-2 text-[13.5px] leading-relaxed text-[#6B7280]">
+                          {faq.a}
                         </p>
                       )}
                     </div>
                   );
                 })}
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </main>
+            </section>
+          </div>
+
+          {/* Right Sticky Enrollment Sidebar */}
+          <aside className="rounded-2xl border border-[#EAEAEA] bg-white p-6 shadow-[0_8px_28px_rgba(0,0,0,0.03)] lg:sticky lg:top-20">
+            <div className="flex items-center gap-3">
+              <div className="h-11 w-11 overflow-hidden rounded-full border border-[#E5E7EB] bg-[#111111]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={PROJECT_31_CONFIG.organizer.avatarUrl}
+                  alt={PROJECT_31_CONFIG.organizer.name}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div>
+                <p className="text-[11.5px] text-[#6B7280]">Challenge by</p>
+                <p className="text-[14.5px] font-bold text-[#111111]">
+                  {PROJECT_31_CONFIG.organizer.name}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 rounded-xl bg-[#FAFAFA] p-4">
+              <div className="flex items-center justify-between text-[13px]">
+                <span className="text-[#6B7280]">Cohort</span>
+                <span className="font-semibold text-[#111111]">01 Jan – 31 Jan 2027</span>
+              </div>
+              <div className="mt-2 flex items-center justify-between text-[13px]">
+                <span className="text-[#6B7280]">Checkpoints</span>
+                <span className="font-semibold text-[#111111]">31 Days (Time-Locked)</span>
+              </div>
+              <div className="mt-2 flex items-center justify-between text-[13px]">
+                <span className="text-[#6B7280]">Access</span>
+                <span className="font-semibold text-[#16A34A]">Free</span>
+              </div>
+            </div>
+
+            <div className="mt-5 space-y-2.5">
+              <Link
+                href="/challenge/auth?mode=signup"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#111111] text-[13.5px] font-semibold text-white transition hover:bg-[#262626]"
+              >
+                Claim My Free Spot
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/challenge/auth?mode=login"
+                className="flex h-10 w-full items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[13px] font-semibold text-[#111111] transition hover:bg-[#F9FAFB]"
+              >
+                Already a member? Sign in
+              </Link>
+            </div>
+
+            <div className="mt-5 flex items-start gap-2 text-[12px] text-[#6B7280]">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" />
+              <span>
+                Your daily checkpoints unlock strictly according to your local clock ({tzLabel}).
+              </span>
+            </div>
+
+            <div className="mt-4 border-t border-[#F3F4F6] pt-4 text-[12px] text-[#6B7280]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#111111]">
+                <Sparkles className="h-3.5 w-3.5 text-[#16A34A]" />
+                Includes free access to Vibe Fuel starter stack
+              </span>
+            </div>
+          </aside>
+        </div>
+
+        {/* SECTION 6 — FINAL CALL TO ACTION & URGENCY */}
+        <section className="mt-16 rounded-3xl bg-[#111111] px-6 py-12 text-center text-white sm:px-12 lg:py-16">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="text-[clamp(1.6rem,3vw,2.3rem)] font-bold leading-[1.14] tracking-[-0.02em] text-white">
+              {PROJECT_31_LANDING_COPY.finalCta.headline}
+            </h2>
+
+            <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-white/75 sm:text-[16px]">
+              {PROJECT_31_LANDING_COPY.finalCta.body}
+            </p>
+
+            <p className="mt-3 text-[13.5px] font-semibold text-[#4ADE80]">
+              {PROJECT_31_LANDING_COPY.finalCta.urgency}
+            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                navigateToSignup(footerEmail);
+              }}
+              className="mx-auto mt-7 flex max-w-xl flex-col gap-2.5 sm:flex-row"
+            >
+              <input
+                type="email"
+                value={footerEmail}
+                onChange={(e) => setFooterEmail(e.target.value)}
+                placeholder={PROJECT_31_LANDING_COPY.finalCta.emailPlaceholder}
+                className="h-12 flex-1 rounded-full border border-white/15 bg-white px-5 text-[14px] font-medium text-[#111111] placeholder:text-[#9CA3AF] focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#22C55E] px-6 text-[13px] font-bold tracking-tight text-[#052E16] transition hover:bg-[#4ADE80]"
+              >
+                <span>{PROJECT_31_LANDING_COPY.finalCta.buttonLabel}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <ChallengeLightboxModal open={lightboxOpen} onClose={() => setLightboxOpen(false)} />
+    </div>
   );
 }

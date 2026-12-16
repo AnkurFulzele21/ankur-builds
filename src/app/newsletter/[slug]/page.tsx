@@ -1,11 +1,12 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
 import { SubscribeBox } from "@/components/SubscribeBox";
 import { ScrollToSubscribeButton } from "@/components/ScrollToSubscribeButton";
 import { NewsletterCardRenderer } from "@/components/NewsletterCardRenderer";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import type { NewsletterPostRow } from "@/lib/beehiiv-db";
 import {
   extractDesign,
@@ -14,7 +15,44 @@ import {
   type TemplateBlock,
 } from "@/lib/newsletter-blocks";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+const getPublishedPostBySlug = cache(async (slug: string): Promise<NewsletterPostRow | null> => {
+  try {
+    const supabase = createPublicClient();
+    const { data } = await supabase
+      .from("newsletter_posts")
+      .select("*")
+      .eq("slug", slug)
+      .eq("status", "published")
+      .eq("publish_to_web", true)
+      .not("category", "in", "(__founder_pitch__,__sequence_ledger__)")
+      .maybeSingle();
+
+    return (data as NewsletterPostRow | null) ?? null;
+  } catch {
+    return null;
+  }
+});
+
+export async function generateStaticParams() {
+  try {
+    const supabase = createPublicClient();
+    const { data } = await supabase
+      .from("newsletter_posts")
+      .select("slug")
+      .eq("status", "published")
+      .eq("publish_to_web", true)
+      .not("category", "in", "(__founder_pitch__,__sequence_ledger__)")
+      .order("published_at", { ascending: false });
+
+    return (data ?? [])
+      .filter((row): row is { slug: string } => Boolean(row?.slug))
+      .map((row) => ({ slug: row.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -22,12 +60,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("newsletter_posts")
-    .select("title, subtitle, excerpt, thumbnail_url")
-    .eq("slug", slug)
-    .maybeSingle();
+  const data = await getPublishedPostBySlug(slug);
 
   if (!data) {
     return { title: "SaaS Vibes Newsletter" };
@@ -69,21 +102,28 @@ export default async function NewsletterArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  const { data } = await supabase
-    .from("newsletter_posts")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
-
-  const post = data as NewsletterPostRow | null;
+  const post = await getPublishedPostBySlug(slug);
   if (!post) notFound();
 
-  const { data: votes } = await supabase
-    .from("poll_votes")
-    .select("rating")
-    .eq("post_id", post.id);
+  const supabase = createPublicClient();
+  const [{ data: votes }, { data: relatedRaw }] = await Promise.all([
+    supabase.from("poll_votes").select("rating").eq("post_id", post.id),
+    supabase
+      .from("newsletter_posts")
+      .select("id, slug, title, subtitle, excerpt, category, published_at, created_at, read_time")
+      .eq("status", "published")
+      .eq("publish_to_web", true)
+      .not("category", "in", "(__founder_pitch__,__sequence_ledger__)")
+      .neq("id", post.id)
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(4),
+  ]);
+
+  const relatedPosts = (relatedRaw ?? []) as Pick<
+    NewsletterPostRow,
+    "id" | "slug" | "title" | "subtitle" | "excerpt" | "category" | "published_at" | "created_at" | "read_time"
+  >[];
 
   const voteList = (votes || []) as { rating: number }[];
   const voteCount = voteList.length;
@@ -103,28 +143,71 @@ export default async function NewsletterArticlePage({
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://ankurfulzele.in").replace(/\/$/, "");
   const articleUrl = `${siteUrl}/newsletter/${post.slug}`;
+  const articleKeywords =
+    design.tags && design.tags.length > 0 ? design.tags : post.category ? [post.category] : undefined;
+  const wordCount = (post.content_markdown || "")
+    .replace(/[#>*`_\[\]()-]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+
   const articleJsonLd = {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.subtitle || post.excerpt || "Ship SaaS on vibes.",
-    image: post.thumbnail_url ? [post.thumbnail_url] : undefined,
-    datePublished: post.published_at || post.created_at,
-    dateModified: post.updated_at || post.published_at || post.created_at,
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": articleUrl,
-    },
-    author: {
-      "@type": "Person",
-      name: "Ankur Fulzele",
-      url: siteUrl,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "SaaS Vibes",
-      url: `${siteUrl}/newsletter`,
-    },
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: post.subtitle || post.excerpt || "Ship SaaS on vibes.",
+        image: post.thumbnail_url ? [post.thumbnail_url] : undefined,
+        datePublished: post.published_at || post.created_at,
+        dateModified: post.updated_at || post.published_at || post.created_at,
+        inLanguage: "en-US",
+        keywords: articleKeywords,
+        wordCount: wordCount > 0 ? wordCount : undefined,
+        isPartOf: {
+          "@type": "Blog",
+          name: "SaaS Vibes",
+          url: `${siteUrl}/newsletter`,
+        },
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": articleUrl,
+        },
+        author: {
+          "@type": "Person",
+          name: "Ankur Fulzele",
+          url: siteUrl,
+        },
+        publisher: {
+          "@type": "Organization",
+          name: "SaaS Vibes",
+          url: `${siteUrl}/newsletter`,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: siteUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "SaaS Vibes",
+            item: `${siteUrl}/newsletter`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: post.title,
+            item: articleUrl,
+          },
+        ],
+      },
+    ],
   };
 
   return (
@@ -338,6 +421,72 @@ export default async function NewsletterArticlePage({
             </div>
           )}
         </article>
+
+        {/* More from SaaS Vibes — Internal Cross-Links for Discovery & Crawling */}
+        {relatedPosts.length > 0 && (
+          <section className="mt-14 border-t border-black/10 pt-10">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p
+                  style={{ color: design.accentColor }}
+                  className="font-display text-[12px] font-bold uppercase tracking-[0.08em]"
+                >
+                  Keep Reading
+                </p>
+                <h2 className="mt-1 font-display text-[22px] font-extrabold tracking-tight">
+                  More from SaaS Vibes
+                </h2>
+              </div>
+              <Link
+                href="/newsletter"
+                style={{ color: design.accentColor }}
+                className="inline-flex shrink-0 items-center gap-1 font-display text-[13px] font-bold transition hover:opacity-80"
+              >
+                Browse all issues
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              {relatedPosts.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/newsletter/${item.slug}`}
+                  className="group flex flex-col justify-between rounded-xl border border-black/10 bg-black/[0.02] p-4 transition hover:border-black/25 hover:bg-black/[0.04]"
+                >
+                  <div>
+                    <div
+                      style={{ color: design.mutedColor }}
+                      className="flex items-center gap-2 font-display text-[11.5px] font-bold"
+                    >
+                      <span style={{ color: design.accentColor }}>{item.category}</span>
+                      <span>·</span>
+                      <span>{formatDate(item.published_at || item.created_at)}</span>
+                    </div>
+                    <h3 className="mt-1.5 line-clamp-2 font-display text-[16px] font-extrabold leading-snug tracking-[-0.015em] group-hover:underline">
+                      {item.title}
+                    </h3>
+                    {(item.subtitle || item.excerpt) && (
+                      <p
+                        style={{ color: design.mutedColor }}
+                        className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed"
+                      >
+                        {item.subtitle || item.excerpt}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    style={{ color: design.accentColor }}
+                    className="mt-3 inline-flex items-center gap-1 font-display text-[12px] font-bold"
+                  >
+                    Read issue
+                    <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Bottom Editorial Subscribe Box */}
         {design.showSubscribeBox && (

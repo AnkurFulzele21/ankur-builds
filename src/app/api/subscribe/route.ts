@@ -3,12 +3,15 @@ import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { syncSubscriberToMailCheap } from "@/lib/mailcheap";
 import { buildWelcomeEmailPayload, parseWelcomeRow } from "@/lib/welcome-email";
+import { getBlueprintEmailAttachments } from "@/lib/blueprint-server";
 import {
   buildSequenceStepPayload,
   getStepTrackingTag,
   parseCampaignsRow,
   subscriberMatchesCampaign,
 } from "@/lib/email-sequences";
+
+export const runtime = "nodejs";
 
 export async function GET() {
   const supabase = await createClient();
@@ -29,8 +32,14 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  // Public visitors ONLY receive aggregate count — never expose subscriber PII!
-  if (!user) {
+  const allowedAdmins = (process.env.ADMIN_EMAIL || "ankurfulzele867@gmail.com")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const isAdmin = Boolean(user?.email && allowedAdmins.includes(user.email.toLowerCase()));
+
+  // Public visitors & non-admin members ONLY receive aggregate count — never expose subscriber PII!
+  if (!isAdmin) {
     return NextResponse.json({ count: activeCount ?? 0 });
   }
 
@@ -94,9 +103,13 @@ export async function POST(request: Request) {
           supabase.from("site_settings").select("*").eq("id", "default").maybeSingle(),
         ]);
 
-        const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
+        const siteUrl =
+          process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+          new URL(request.url).origin ||
+          "https://ankurfulzele.in";
         const fromEmail = process.env.EMAIL_FROM?.trim() || "SaaS Vibes <onboarding@resend.dev>";
         const replyTo = siteRow?.sender_email || "hello@ankurfulzele.in";
+        const blueprintAttachments = await getBlueprintEmailAttachments();
 
         const campaigns = parseCampaignsRow(seqRow as Record<string, unknown> | null);
         const subSource = body.source ? String(body.source) : "website";
@@ -140,6 +153,9 @@ export async function POST(request: Request) {
                 subject: payload.subject,
                 html: payload.html,
                 text: payload.text,
+                ...(blueprintAttachments.length > 0
+                  ? { attachments: blueprintAttachments }
+                  : {}),
                 headers: {
                   "List-Unsubscribe": `<${payload.unsubUrl}>`,
                   "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
@@ -194,6 +210,9 @@ export async function POST(request: Request) {
                 subject: emailPayload.subject,
                 html: emailPayload.html,
                 text: emailPayload.text,
+                ...(blueprintAttachments.length > 0
+                  ? { attachments: blueprintAttachments }
+                  : {}),
                 headers: {
                   "List-Unsubscribe": `<${emailPayload.unsubUrl}>`,
                   "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
