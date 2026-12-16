@@ -47,11 +47,11 @@ export const PROJECT_31_CONFIG = {
   dateRange: "01 Jan – 31 Jan 2027",
   startIso: "2027-01-01T12:00:00+05:30",
   /** Drop kickoff video URL (MP4 or YouTube watch/embed URL) here */
-  heroVideoUrl: null as string | null,
+  heroVideoUrl: "/assets/challenge/project-31-vsl.mp4" as string | null,
   /** Optional poster image for the hero video card */
-  heroVideoPosterUrl: null as string | null,
+  heroVideoPosterUrl: "/assets/challenge/project-31-thumbnail.jpg" as string | null,
   /** Drop square/16:9 "0 DAYS / 31 DAYS" cover graphic path here */
-  coverImageUrl: null as string | null,
+  coverImageUrl: "/assets/challenge/project-31-thumbnail.jpg" as string | null,
   /** Replace with your live Discord / Telegram / WhatsApp community invite link */
   communityChatUrl: "https://discord.com/invite/saasvibes",
   communityChatLabel: "Join chat",

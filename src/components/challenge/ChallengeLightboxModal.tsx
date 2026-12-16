@@ -92,52 +92,71 @@ export function ChallengeLightboxModal({
         className="relative aspect-video w-full max-w-4xl overflow-hidden rounded-2xl bg-[#0D0D0F] shadow-2xl ring-1 ring-white/10"
       >
         {slide === 0 ? (
-          videoUrl ? (
-            ytEmbed ? (
-              <iframe
-                src={ytEmbed}
-                title="Project 31 Kickoff Video"
-                className="h-full w-full"
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
+          <div className="relative h-full w-full">
+            {PROJECT_31_CONFIG.heroVideoPosterUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={PROJECT_31_CONFIG.heroVideoPosterUrl}
+                alt="Project 31 Is Live"
+                className="h-full w-full bg-black object-cover"
               />
             ) : (
-              <video
-                src={videoUrl}
-                poster={PROJECT_31_CONFIG.heroVideoPosterUrl || undefined}
-                controls
-                autoPlay
-                className="h-full w-full bg-black object-contain"
-              />
-            )
-          ) : (
-            <div className="relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#17171A] via-[#111113] to-[#09090B] px-6 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20">
-                <Play className="ml-0.5 h-7 w-7 fill-white text-white" />
-              </div>
-              <p className="mt-5 text-lg font-semibold text-white">
-                Project 31 — Kickoff Video Placeholder
-              </p>
-              <p className="mt-1.5 max-w-md text-[13.5px] text-white/55">
-                Ready for your launch video. Drop your MP4 or YouTube URL into{" "}
-                <code className="rounded bg-white/10 px-1.5 py-0.5 text-[12px] text-white/85">
-                  PROJECT_31_CONFIG.heroVideoUrl
-                </code>{" "}
-                when uploaded.
-              </p>
+              <Project31CoverArt posterOnly />
+            )}
 
-              {/* Decorative video scrubber matching reference */}
-              <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/80 to-transparent px-5 pb-4 pt-8">
-                <Video className="h-4 w-4 text-white/70" />
-                <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/20">
-                  <div className="h-full w-1/3 rounded-full bg-[#FACC15]" />
-                </div>
-                <span className="text-[11px] tabular-nums text-white/60">0:00 / 1:45</span>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => setSlide(1)}
+              className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 text-[12.5px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-xs transition hover:bg-black"
+            >
+              <Play className="h-3.5 w-3.5 fill-white text-white" />
+              <span>Watch Video (2/2) →</span>
+            </button>
+          </div>
+        ) : videoUrl ? (
+          ytEmbed ? (
+            <iframe
+              src={ytEmbed}
+              title="Project 31 Kickoff Video"
+              className="h-full w-full"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          ) : (
+            <video
+              src={videoUrl}
+              poster={PROJECT_31_CONFIG.heroVideoPosterUrl || undefined}
+              controls
+              autoPlay
+              playsInline
+              className="h-full w-full bg-black object-contain"
+            />
           )
         ) : (
-          <Project31CoverArt posterOnly />
+          <div className="relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#17171A] via-[#111113] to-[#09090B] px-6 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20">
+              <Play className="ml-0.5 h-7 w-7 fill-white text-white" />
+            </div>
+            <p className="mt-5 text-lg font-semibold text-white">
+              Project 31 — Kickoff Video Placeholder
+            </p>
+            <p className="mt-1.5 max-w-md text-[13.5px] text-white/55">
+              Ready for your launch video. Drop your MP4 or YouTube URL into{" "}
+              <code className="rounded bg-white/10 px-1.5 py-0.5 text-[12px] text-white/85">
+                PROJECT_31_CONFIG.heroVideoUrl
+              </code>{" "}
+              when uploaded.
+            </p>
+
+            {/* Decorative video scrubber matching reference */}
+            <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/80 to-transparent px-5 pb-4 pt-8">
+              <Video className="h-4 w-4 text-white/70" />
+              <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/20">
+                <div className="h-full w-1/3 rounded-full bg-[#FACC15]" />
+              </div>
+              <span className="text-[11px] tabular-nums text-white/60">0:00 / 1:45</span>
+            </div>
+          </div>
         )}
       </div>
 
