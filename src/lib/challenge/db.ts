@@ -818,6 +818,59 @@ export async function upsertChallengeSubmission(params: {
   return submission;
 }
 
+export async function deleteChallengeSubmission(params: {
+  user: ApiChallengeUser;
+  day: number;
+  targetUserId?: string;
+}): Promise<void> {
+  const { snapshot, dedicatedAvailable } = await loadUnifiedSnapshot();
+  const cleanEmail = params.user.email.trim().toLowerCase();
+  const isOrganizer = cleanEmail === ORGANIZER_EMAIL.toLowerCase();
+  const resolvedUserId =
+    params.targetUserId && isOrganizer
+      ? params.targetUserId
+      : snapshot.accounts[cleanEmail]?.id || params.user.id;
+
+  const removedIds = new Set<string>();
+  const directKey = `${resolvedUserId}:${params.day}`;
+  if (snapshot.submissions[directKey]) {
+    removedIds.add(snapshot.submissions[directKey].id);
+    delete snapshot.submissions[directKey];
+  }
+  for (const [k, sub] of Object.entries(snapshot.submissions)) {
+    if (sub && sub.userId === resolvedUserId && sub.day === params.day) {
+      removedIds.add(sub.id);
+      delete snapshot.submissions[k];
+    }
+  }
+
+  if (removedIds.size > 0) {
+    for (const [rKey, reaction] of Object.entries(snapshot.reactions)) {
+      if (reaction && removedIds.has(reaction.submissionId)) {
+        delete snapshot.reactions[rKey];
+      }
+    }
+  }
+
+  snapshot.updatedAt = new Date().toISOString();
+
+  if (dedicatedAvailable) {
+    try {
+      const { client } = await getServerSupabase();
+      await client
+        .from("challenge_submissions")
+        .delete()
+        .eq("user_id", resolvedUserId)
+        .eq("challenge_slug", PROJECT_31_CONFIG.slug)
+        .eq("day_number", params.day);
+    } catch {
+      // Snapshot still persists
+    }
+  }
+
+  await persistSnapshot(snapshot);
+}
+
 export async function toggleChallengeReaction(params: {
   user: ApiChallengeUser;
   submissionId: string;
@@ -1428,7 +1481,7 @@ export async function buildChallengeStateForUser(
     });
 
   // Build real-time leaderboard strictly from verified participants (ZERO dummy data!)
-  const sortedParticipants = verifiedAccounts
+  const rawParticipants = verifiedAccounts
     .map((acc) => {
       const isMe = acc.id === effectiveUserId || acc.email === cleanEmail;
       const completedDays = daysCompletedByUser.get(acc.id)?.size || 0;
@@ -1455,11 +1508,20 @@ export async function buildChallengeStateForUser(
         new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime();
       if (joinDiff !== 0) return joinDiff;
       return a.name.localeCompare(b.name);
-    })
-    .map((p, idx) => ({
+    });
+
+  let currentRank = 0;
+  let prevCompleted: number | null = null;
+  const sortedParticipants = rawParticipants.map((p) => {
+    if (prevCompleted === null || p.completedDays !== prevCompleted) {
+      currentRank += 1;
+      prevCompleted = p.completedDays;
+    }
+    return {
       ...p,
-      rank: idx + 1,
-    }));
+      rank: currentRank,
+    };
+  });
 
   const inbox = snapshot.inboxByUser[effectiveUserId] || [];
 

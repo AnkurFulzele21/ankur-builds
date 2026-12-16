@@ -17,6 +17,7 @@ import {
   Loader2,
   Lock,
   Pencil,
+  Trash2,
   Trophy,
   Video,
   X,
@@ -24,6 +25,7 @@ import {
 import { CHALLENGE_DAYS, PROJECT_31_CONFIG } from "@/lib/challenge/config";
 import {
   type ChallengeState,
+  deleteSubmission,
   getChallengeUser,
   getOrganizerPreviewMode,
   isChallengeOrganizer,
@@ -56,6 +58,7 @@ export function CheckpointDetailView({ dayNumber }: { dayNumber: number }) {
   const [draftProjectUrl, setDraftProjectUrl] = useState("");
   const [draftIsPublic, setDraftIsPublic] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [saveError, setSaveError] = useState("");
 
   const [now, setNow] = useState(() => new Date());
@@ -137,6 +140,39 @@ export function CheckpointDetailView({ dayNumber }: { dayNumber: number }) {
     setSaving(false);
     setEditing(false);
     setViewMode("submission");
+  }
+
+  async function handleDeleteSubmission() {
+    if (!state?.user || !state.submissionsByDay[clampedDay]) return;
+    if (
+      !window.confirm(
+        `Delete your Day ${clampedDay} submission? This will update your progress and leaderboard rank.`
+      )
+    ) {
+      return;
+    }
+
+    setDeleting(true);
+    setSaveError("");
+    const res = await deleteSubmission({ day: clampedDay });
+    if (res.error) {
+      setSaveError(res.error);
+      setDeleting(false);
+      return;
+    }
+
+    if (res.state) {
+      setState(res.state);
+    } else {
+      const refreshed = await loadChallengeState(state.user);
+      setState(refreshed);
+    }
+    setDraftContent("");
+    setDraftProjectUrl("");
+    setDraftIsPublic(true);
+    setDeleting(false);
+    setEditing(true);
+    setViewMode("content");
   }
 
   if (!state) {
@@ -419,6 +455,30 @@ export function CheckpointDetailView({ dayNumber }: { dayNumber: number }) {
                           </span>
                         )}
                       </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditing(true)}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 py-1.5 text-[12.5px] font-semibold text-[#111111] transition hover:bg-[#F9FAFB]"
+                        >
+                          <Pencil className="h-3.5 w-3.5 text-[#4B5563]" />
+                          <span>Edit submission</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deleting}
+                          onClick={handleDeleteSubmission}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-1.5 text-[12.5px] font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-60"
+                        >
+                          {deleting ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-3.5 w-3.5" />
+                          )}
+                          <span>{deleting ? "Deleting..." : "Delete submission"}</span>
+                        </button>
+                      </div>
                     </div>
                   ) : missingPrevDay !== null ? (
                     <div className="mt-4 rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-6">
@@ -579,14 +639,29 @@ export function CheckpointDetailView({ dayNumber }: { dayNumber: number }) {
                   </button>
                 )
               ) : !editing && currentSub ? (
-                <button
-                  type="button"
-                  onClick={() => setEditing(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-5 py-2 text-[13px] font-semibold text-[#111111] shadow-2xs transition hover:bg-[#F9FAFB]"
-                >
-                  <span>Edit submission</span>
-                  <Pencil className="h-3.5 w-3.5 text-[#4B5563]" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111111] shadow-2xs transition hover:bg-[#F9FAFB]"
+                  >
+                    <span>Edit</span>
+                    <Pencil className="h-3.5 w-3.5 text-[#4B5563]" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={handleDeleteSubmission}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-[13px] font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-60"
+                  >
+                    {deleting ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5" />
+                    )}
+                    <span>{deleting ? "Deleting..." : "Delete"}</span>
+                  </button>
+                </div>
               ) : null}
             </div>
 

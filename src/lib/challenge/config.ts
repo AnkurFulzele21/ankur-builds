@@ -52,9 +52,9 @@ export const PROJECT_31_CONFIG = {
   heroVideoPosterUrl: "/assets/challenge/project-31-thumbnail.jpg" as string | null,
   /** Drop square/16:9 "0 DAYS / 31 DAYS" cover graphic path here */
   coverImageUrl: "/assets/challenge/project-31-thumbnail.jpg" as string | null,
-  /** Replace with your live Discord / Telegram / WhatsApp community invite link */
-  communityChatUrl: "https://discord.com/invite/saasvibes",
-  communityChatLabel: "Join chat",
+  /** Optional community chat invite link (disabled when empty) */
+  communityChatUrl: "",
+  communityChatLabel: "",
   exclusiveOffer: {
     category: "Free Blueprint PDF · 22 Pages",
     title: BLUEPRINT_TITLE,
@@ -69,7 +69,7 @@ export const PROJECT_31_CONFIG = {
   },
   aboutParagraphs: [
     "The closest thing to a magic bullet is showing up every single day for 31 days straight. Pick one micro-SaaS problem, commit 2 focused hours daily, and build in public with hundreds of ambitious builders.",
-    "Welcome to Project 31 — Jan 2027 Cohort.",
+    "Welcome to Project 31 — Jan 2027 Challenge.",
     "All you have to do is ship one measurable step every day from January 1 to January 31: validate the idea, scaffold your repo, wire auth & database, connect payments, launch your landing page, and get your first real users.",
     "Every builder who completes all 31 checkpoints gets a shoutout in the SaaS Vibes newsletter and spotlighted on the SaaS Vibes newsletter page—and I'll personally review every shipped SaaS to feature the best builds on this website and publish their founder stories in SaaS Vibes.",
   ],
@@ -80,7 +80,7 @@ export const PROJECT_31_CONFIG = {
 };
 
 export const PROJECT_31_LANDING_COPY = {
-  badge: "01 JAN – 31 JAN 2027 · FREE 31-DAY BUILDER COHORT",
+  badge: "01 JAN – 31 JAN 2027 · FREE 31-DAY SAAS CHALLENGE",
   headline:
     "Stop Letting Your SaaS Idea Die In A Half-Finished Folder. Build, Deploy, And Wire Live Payments In 31 Days—With Hundreds Of Builders Beside You.",
   subheadline:
@@ -135,13 +135,13 @@ export const PROJECT_31_LANDING_COPY = {
     paragraphs: [
       "Hey, I’m Ankur Fulzele—indie developer, SaaS builder, and creator of the SaaS Vibes newsletter.",
       "I know firsthand how lonely it feels staring at a blank screen trying to turn an idea into a real business from scratch. Every breakthrough I’ve had shipping apps and digital products came down to one rule: compressing massive goals into tiny, non-negotiable daily checkpoints.",
-      "I built Project 31 to give you the exact structure, daily accountability, and community energy I wish I had when I launched my first product. No fluff. No $2,000 upsell pitch at the end. Just 31 days of pure execution.",
+      "I built Project 31 as a build-in-public challenge—not a course or cohort where I lecture you. You build your own SaaS independently, and I'm right there on the exact same clock as your companion and accountability partner so you never feel alone. No fluff. No $2,000 upsell pitch. Just 31 days of pure execution side by side.",
     ],
   },
   faqs: [
     {
       q: "What exactly is Project 31?",
-      a: "It is a free, 31-day live cohort running from January 1 to January 31, 2027. Every day unlocks one clear milestone designed to take you from a raw micro-SaaS idea to a live product capable of accepting real payments.",
+      a: "It is a free, 31-day build-in-public challenge running from January 1 to January 31, 2027. This isn't a cohort or course—you build your own micro-SaaS independently while showing up daily alongside Ankur and hundreds of other builders so you never build alone.",
     },
     {
       q: "Do I need to be a senior full-stack engineer?",
@@ -160,7 +160,7 @@ export const PROJECT_31_LANDING_COPY = {
     headline:
       "January 31st Is Coming Either Way. Will You Have A Live SaaS Or Another Excuse?",
     body: "Thirty-one days from January 1st, you can either look back at another month of \"planning to start\"—or you can look at a live URL, a working checkout link, and your first real users.",
-    urgency: "The cohort doors lock when Day 1 unlocks. Claim your free spot right now.",
+    urgency: "Challenge doors lock when Day 1 unlocks. Claim your free spot right now.",
     emailPlaceholder: "Enter your email",
     buttonLabel: "JOIN PROJECT 31 FREE — UNLOCK VIBE FUEL STACK",
   },

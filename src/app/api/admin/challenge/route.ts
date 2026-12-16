@@ -6,6 +6,7 @@ import {
   type ChallengeFeedPostType,
   createAdminFeedPost,
   deleteAdminFeedPost,
+  deleteChallengeSubmission,
   deleteFeedComment,
   getAdminChallengeInsights,
   toggleAdminFeedPin,
@@ -157,6 +158,21 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Missing commentId." }, { status: 400 });
       }
       await deleteFeedComment({ user: adminUser, commentId });
+      const insights = await getAdminChallengeInsights();
+      return NextResponse.json({ ok: true, insights });
+    }
+
+    if (action === "delete_submission") {
+      const userId = String(body.userId || "").trim();
+      const day = Number(body.day);
+      if (!userId || !Number.isInteger(day) || day < 1 || day > 31) {
+        return NextResponse.json({ error: "Invalid submission target." }, { status: 400 });
+      }
+      await deleteChallengeSubmission({
+        user: adminUser,
+        day,
+        targetUserId: userId,
+      });
       const insights = await getAdminChallengeInsights();
       return NextResponse.json({ ok: true, insights });
     }

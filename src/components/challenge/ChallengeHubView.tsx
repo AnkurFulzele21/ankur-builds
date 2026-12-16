@@ -202,7 +202,7 @@ export function ChallengeHubView() {
                   className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-left backdrop-blur-xs transition hover:bg-white/15"
                 >
                   <p className="text-[11px] font-medium text-white/65 uppercase">
-                    Cohort Rank
+                    Challenge Rank
                   </p>
                   <p className="mt-1 text-[20px] font-bold text-white tabular-nums">
                     #{myRank}{" "}
@@ -373,7 +373,7 @@ export function ChallengeHubView() {
                   <strong className="font-semibold text-[#111111]">
                     {state.participants.length}
                   </strong>{" "}
-                  verified builders in this cohort
+                  verified builders in this challenge
                 </span>
               </div>
 

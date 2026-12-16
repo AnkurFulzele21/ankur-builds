@@ -12,6 +12,7 @@ import {
   buildChallengeStateForUser,
   createAdminFeedPost,
   deleteAdminFeedPost,
+  deleteChallengeSubmission,
   deleteFeedComment,
   getUserFirstMissingPreviousDay,
   markChallengeInboxRead,
@@ -109,6 +110,16 @@ export async function POST(request: Request) {
 
       const state = await buildChallengeStateForUser(user);
       return NextResponse.json({ submission, state });
+    }
+
+    if (action === "delete_submission") {
+      const day = Number(body.day);
+      if (!Number.isInteger(day) || day < 1 || day > 31) {
+        return NextResponse.json({ error: "Invalid checkpoint day." }, { status: 400 });
+      }
+      await deleteChallengeSubmission({ user, day });
+      const state = await buildChallengeStateForUser(user);
+      return NextResponse.json({ ok: true, state });
     }
 
     if (action === "create_feed_post") {

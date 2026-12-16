@@ -297,6 +297,19 @@ export default function AdminChallengePage() {
     if (res.ok && json.insights) setData(json.insights);
   }
 
+  async function handleDeleteSubmission(userId: string, day: number, authorName: string) {
+    if (!window.confirm(`Delete ${authorName}'s Day ${day} submission?`)) {
+      return;
+    }
+    const res = await fetch("/api/admin/challenge", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "delete_submission", userId, day }),
+    });
+    const json = (await res.json()) as { insights?: ChallengeAdminData };
+    if (res.ok && json.insights) setData(json.insights);
+  }
+
   const filteredParticipants = useMemo(() => {
     if (!data) return [];
     const q = searchQuery.trim().toLowerCase();
@@ -368,7 +381,7 @@ export default function AdminChallengePage() {
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <p className="text-[12.5px] text-[#6E6D6A]">
-              Project 31 · Feed Studio, Cohort Insights &amp; Subscribers
+              Project 31 · Feed Studio, Challenge Insights &amp; Subscribers
             </p>
             {data?.summary.storageBackend && (
               <span className="rounded-full border border-[#EAE8E3] bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-[#6E6D6A]">
@@ -503,7 +516,7 @@ export default function AdminChallengePage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-[15px] font-bold text-[#0E1B2A]">
-                    14-Day Cohort Signups
+                    14-Day Challenge Signups
                   </h2>
                   <p className="text-[12px] text-[#6E6D6A]">
                     Accounts created over the last 14 days
@@ -810,7 +823,7 @@ export default function AdminChallengePage() {
                           ? "Optional context or note above your poll..."
                           : postType === "instructions"
                             ? "Write clear step-by-step instructions for today's sprint..."
-                            : "Share cohort announcements, kickoff times, or links..."
+                            : "Share challenge announcements, kickoff times, or links..."
                       }
                       className="w-full rounded-xl border border-[#E5E3DC] bg-white p-3 text-[13px] leading-relaxed text-[#0E1B2A] placeholder:text-[#8C8B87] focus:border-[#0E1B2A] focus:outline-none"
                     />
@@ -1233,6 +1246,15 @@ export default function AdminChallengePage() {
                             <span className="text-[11.5px] text-[#8C8B87]">
                               {formatShort(sub.completedAt)}
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteSubmission(sub.userId, sub.day, sub.authorName)}
+                              aria-label={`Delete Day ${sub.day} submission by ${sub.authorName}`}
+                              className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700 transition hover:bg-red-100"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              Delete
+                            </button>
                           </div>
                         </div>
 
@@ -1262,7 +1284,7 @@ export default function AdminChallengePage() {
               <div className="p-5">
                 {data.questions.length === 0 ? (
                   <p className="py-10 text-center text-[13px] text-[#6E6D6A]">
-                    No questions asked by cohort members yet.
+                    No questions asked by challenge participants yet.
                   </p>
                 ) : (
                   <div className="space-y-3">

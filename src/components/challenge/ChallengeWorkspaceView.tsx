@@ -387,14 +387,22 @@ export function ChallengeWorkspaceView() {
               </div>
             </div>
 
-            {/* Right Clickable Media Card */}
+            {/* Right Clickable Media Card (1/2 VSL Video -> 2/2 Poster Image) */}
             <button
               type="button"
               onClick={() => setLightboxOpen(true)}
               aria-label="Open Project 31 intro video and media"
               className="group relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-[#1B1B1E] text-left shadow-xl focus:outline-none"
             >
-              {PROJECT_31_CONFIG.heroVideoPosterUrl ? (
+              {PROJECT_31_CONFIG.heroVideoUrl ? (
+                <video
+                  src={`${PROJECT_31_CONFIG.heroVideoUrl}#t=0.5`}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                />
+              ) : PROJECT_31_CONFIG.heroVideoPosterUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={PROJECT_31_CONFIG.heroVideoPosterUrl}
@@ -409,6 +417,10 @@ export function ChallengeWorkspaceView() {
 
               <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-xs ring-1 ring-white/25 transition group-hover:scale-105 group-hover:bg-black/75">
                 <Play className="ml-0.5 h-5 w-5 fill-white text-white" />
+              </span>
+
+              <span className="absolute bottom-3 left-3 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-semibold text-white/90">
+                Watch VSL
               </span>
 
               <span className="absolute bottom-3 right-3 rounded-md bg-black/65 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white/90">
@@ -685,32 +697,6 @@ export function ChallengeWorkspaceView() {
 
             {/* Right Sticky Sidebar */}
             <aside className="space-y-5 xl:sticky xl:top-20">
-              {/* Community Chat Card */}
-              <div className="rounded-2xl border border-[#EAEAEA] bg-white p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#5865F2]">
-                      <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
-                        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028Z" />
-                      </svg>
-                    </span>
-                    <div>
-                      <p className="text-[14px] font-bold text-[#111111]">Builder Chat</p>
-                      <p className="text-[12px] text-[#6B7280]">Accountability &amp; support</p>
-                    </div>
-                  </div>
-
-                  <a
-                    href={PROJECT_31_CONFIG.communityChatUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-full bg-[#111111] px-4 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-[#262626]"
-                  >
-                    {PROJECT_31_CONFIG.communityChatLabel}
-                  </a>
-                </div>
-              </div>
-
               {/* Exclusive Offer */}
               <div className="rounded-2xl border border-[#EAEAEA] bg-white p-5">
                 <p className="text-[14px] font-bold text-[#111111]">Exclusive offer</p>
@@ -845,7 +831,7 @@ export function ChallengeWorkspaceView() {
                     maxLength={5000}
                     value={postContent}
                     onChange={(e) => setPostContent(e.target.value)}
-                    placeholder="Share daily instructions, Loom links, resources, or cohort reminders with everyone..."
+                    placeholder="Share daily instructions, Loom links, resources, or challenge reminders with everyone..."
                     className="mt-3 w-full rounded-xl border border-[#E5E7EB] bg-white p-3.5 text-[13.5px] leading-relaxed text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#111111] focus:outline-none"
                   />
 
@@ -974,7 +960,7 @@ export function ChallengeWorkspaceView() {
                     No organizer updates yet
                   </h3>
                   <p className="mt-1.5 max-w-sm text-[13.5px] leading-relaxed text-[#6B7280]">
-                    Daily instructions, kickoff links, and cohort announcements from Ankur will
+                    Daily instructions, kickoff links, and challenge announcements from Ankur will
                     appear here. React and drop your questions in the comments!
                   </p>
                 </div>

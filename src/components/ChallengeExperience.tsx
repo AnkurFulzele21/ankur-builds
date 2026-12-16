@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -12,12 +12,14 @@ import {
   ChevronRight,
   Clock,
   Flame,
+  Github,
+  Globe,
   Layers,
   ListChecks,
-  Maximize2,
   Play,
   ShieldCheck,
   Sparkles,
+  Youtube,
 } from "lucide-react";
 import {
   CHALLENGE_HUB_CONFIG,
@@ -39,8 +41,73 @@ export function ChallengeExperience() {
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
   const [tzLabel, setTzLabel] = useState("Local Time");
   const [heroSlide, setHeroSlide] = useState<0 | 1>(0);
+  const [videoPlaying, setVideoPlaying] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  function switchHeroSlide(next: 0 | 1) {
+    if (next === 1) {
+      heroVideoRef.current?.pause();
+      setVideoPlaying(false);
+    }
+    setHeroSlide(next);
+  }
+
+  function renderSocialHandles(variant: "hero" | "footer") {
+    const linkClass =
+      variant === "hero"
+        ? "inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[12px] font-medium text-white/80 transition hover:border-white/35 hover:bg-white/12 hover:text-white"
+        : "inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-[12.5px] font-medium text-white/85 transition hover:border-white/40 hover:bg-white/15 hover:text-white";
+
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <a
+          href="https://x.com/AnkurBuilds"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Ankur on X"
+          className={linkClass}
+        >
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+          <span>@AnkurBuilds</span>
+        </a>
+        <a
+          href="https://www.youtube.com/@ankurfulzele"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Ankur on YouTube"
+          className={linkClass}
+        >
+          <Youtube className="h-3.5 w-3.5" />
+          <span>YouTube</span>
+        </a>
+        <a
+          href="https://github.com/AnkurFulzele21"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Ankur on GitHub"
+          className={linkClass}
+        >
+          <Github className="h-3.5 w-3.5" />
+          <span>GitHub</span>
+        </a>
+        <a
+          href="https://ankurfulzele.in"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Ankur Fulzele Website"
+          className={linkClass}
+        >
+          <Globe className="h-3.5 w-3.5" />
+          <span>Website</span>
+        </a>
+      </div>
+    );
+  }
 
   useEffect(() => {
     setTzLabel(getUserTimeZoneLabel());
@@ -74,7 +141,7 @@ export function ChallengeExperience() {
     <div className="min-h-screen bg-white text-[#111111] selection:bg-[#111111] selection:text-white">
       {/* Sticky Top Bar matching Inside-Portal Chrome */}
       <header className="sticky top-0 z-40 h-14 border-b border-[#EBEBEB] bg-white">
-        <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between px-6 sm:px-10 lg:px-14">
+        <div className="mx-auto flex h-full max-w-[1560px] items-center justify-between px-5 sm:px-8 lg:px-10 xl:px-12">
           <Link
             href="/challenge"
             className="flex items-center gap-2.5 text-[15px] font-bold tracking-tight text-[#111111]"
@@ -113,25 +180,25 @@ export function ChallengeExperience() {
 
       {/* SECTION 1: ABOVE THE FOLD — FULL-SCREEN DARK #111111 HERO */}
       <section className="relative flex min-h-[calc(100svh-56px)] w-full flex-col justify-center bg-[#111111] text-white">
-        <div className="mx-auto w-full max-w-[1400px] px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] xl:gap-16">
+        <div className="mx-auto w-full max-w-[1560px] px-5 py-8 sm:px-8 lg:px-10 lg:py-12 xl:px-12">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[0.84fr_1.16fr] lg:gap-10 xl:grid-cols-[0.82fr_1.18fr] xl:gap-12">
             {/* Left Headline + Countdown + Direct Signup Opt-In */}
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-[12px] font-semibold tracking-wide text-white/85">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[11.5px] font-semibold tracking-wide text-white/85">
                 <Calendar className="h-3.5 w-3.5 text-[#22C55E]" />
                 {PROJECT_31_LANDING_COPY.badge}
               </span>
 
-              <h1 className="mt-6 text-[clamp(1.95rem,3.35vw,2.95rem)] font-bold leading-[1.09] tracking-[-0.03em] text-white">
+              <h1 className="mt-4 text-[clamp(1.75rem,2.6vw,2.5rem)] font-bold leading-[1.09] tracking-[-0.03em] text-white">
                 {PROJECT_31_LANDING_COPY.headline}
               </h1>
 
-              <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-white/75 sm:text-[17.5px]">
+              <p className="mt-3.5 max-w-xl text-[15px] leading-relaxed text-white/75 sm:text-[16px]">
                 {PROJECT_31_LANDING_COPY.subheadline}
               </p>
 
-              {/* Countdown */}
-              <div className="mt-8 grid max-w-lg grid-cols-4 gap-3">
+              {/* Compact Countdown */}
+              <div className="mt-5 grid max-w-md grid-cols-4 gap-2.5">
                 {[
                   { label: "Days", value: countdown.days },
                   { label: "Hrs", value: countdown.hours },
@@ -140,16 +207,16 @@ export function ChallengeExperience() {
                 ].map((u) => (
                   <div
                     key={u.label}
-                    className="rounded-xl border border-white/12 bg-white/[0.05] px-3 py-3.5 text-center"
+                    className="rounded-xl border border-white/12 bg-white/[0.05] px-2.5 py-2.5 text-center"
                   >
-                    <p className="text-2xl font-bold leading-none tabular-nums text-white sm:text-[28px]">
+                    <p className="text-xl font-bold leading-none tabular-nums text-white sm:text-2xl">
                       {String(u.value).padStart(2, "0")}
                     </p>
-                    <p className="mt-1.5 text-[11.5px] font-medium text-white/55">{u.label}</p>
+                    <p className="mt-1 text-[11px] font-medium text-white/55">{u.label}</p>
                   </div>
                 ))}
               </div>
-              <p className="mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] text-white/55">
+              <p className="mt-2 inline-flex items-center gap-1.5 text-[12px] text-white/55">
                 <Clock className="h-3.5 w-3.5 text-[#22C55E]" />
                 Day 1 Unlocks Jan 1, 2027 at 12:00 PM ({tzLabel})
               </p>
@@ -160,7 +227,7 @@ export function ChallengeExperience() {
                   e.preventDefault();
                   navigateToSignup(heroEmail);
                 }}
-                className="mt-7 flex max-w-2xl flex-col gap-3 sm:flex-row"
+                className="mt-5 flex max-w-xl flex-col gap-2.5 sm:flex-row"
               >
                 <input
                   type="email"
@@ -171,14 +238,14 @@ export function ChallengeExperience() {
                 />
                 <button
                   type="submit"
-                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#22C55E] px-7 text-[13.5px] font-bold tracking-tight text-[#052E16] transition hover:bg-[#4ADE80]"
+                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#22C55E] px-6 text-[13px] font-bold tracking-tight text-[#052E16] transition hover:bg-[#4ADE80]"
                 >
                   <span>{PROJECT_31_LANDING_COPY.heroCta}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
 
-              <p className="mt-3.5 text-[13px] text-white/60">
+              <p className="mt-3 text-[12.5px] text-white/60">
                 {PROJECT_31_LANDING_COPY.heroMicroCopy} Already joined?{" "}
                 <Link
                   href="/challenge/auth?mode=login"
@@ -187,95 +254,118 @@ export function ChallengeExperience() {
                   Sign in here
                 </Link>
               </p>
+
+              <div className="mt-5">{renderSocialHandles("hero")}</div>
             </div>
 
-            {/* Right Interactive Media Showcase: 1/2 Thumbnail -> 2/2 VSL Video */}
+            {/* Right Dominant Cinema VSL Stage: Pure Arrow-Swipable Video <-> Poster */}
             <div>
-              <div className="group relative aspect-video w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0D0E12] shadow-2xl">
-                {heroSlide === 0 ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setHeroSlide(1)}
-                      aria-label="Play Project 31 VSL video"
-                      className="relative h-full w-full text-left focus:outline-none"
-                    >
-                      {PROJECT_31_CONFIG.heroVideoPosterUrl ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={PROJECT_31_CONFIG.heroVideoPosterUrl}
-                          alt="Project 31 Is Live"
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+              <div
+                onTouchStart={(e) => {
+                  touchStartX.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                  if (touchStartX.current === null) return;
+                  const delta = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+                  touchStartX.current = null;
+                  if (Math.abs(delta) > 40) {
+                    switchHeroSlide(heroSlide === 0 ? 1 : 0);
+                  }
+                }}
+                className="rounded-[22px] border border-white/15 bg-[#0A0B0E] p-2 shadow-[0_32px_90px_rgba(0,0,0,0.75)] ring-1 ring-white/[0.06]"
+              >
+                <div className="group relative aspect-video w-full overflow-hidden rounded-2xl bg-[#0D0E12]">
+                  {heroSlide === 0 ? (
+                    <div className="relative h-full w-full">
+                      {PROJECT_31_CONFIG.heroVideoUrl ? (
+                        <video
+                          ref={heroVideoRef}
+                          src={`${PROJECT_31_CONFIG.heroVideoUrl}#t=0.5`}
+                          playsInline
+                          preload="metadata"
+                          controls={videoPlaying}
+                          onPlay={() => setVideoPlaying(true)}
+                          onPause={() => setVideoPlaying(false)}
+                          onEnded={() => setVideoPlaying(false)}
+                          className="h-full w-full bg-black object-cover"
                         />
                       ) : (
                         <Project31CoverArt />
                       )}
 
-                      <div className="absolute inset-0 bg-black/20 transition group-hover:bg-black/10" />
+                      {!videoPlaying && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setVideoPlaying(true);
+                            heroVideoRef.current?.play().catch(() => {});
+                          }}
+                          aria-label="Play Project 31 VSL video"
+                          className="absolute inset-0 text-left focus:outline-none"
+                        >
+                          <div className="absolute inset-0 bg-black/15 transition group-hover:bg-black/5" />
 
-                      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-xs ring-1 ring-white/25 transition group-hover:scale-105 group-hover:bg-black/85">
-                        <Play className="ml-0.5 h-7 w-7 fill-white text-white" />
-                      </span>
-
-                      <span className="absolute bottom-4 left-4 rounded-full bg-black/75 px-3.5 py-1 text-[11.5px] font-semibold text-white/90 backdrop-blur-xs">
-                        Watch VSL · 1:42
-                      </span>
-                    </button>
-
-                    {/* Slide Controls (1/2) + Expand */}
-                    <div className="absolute bottom-4 right-4 flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setHeroSlide(1)}
-                        aria-label="Switch to VSL video"
-                        className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2.5 py-1 text-[12px] font-semibold tabular-nums text-white/95 ring-1 ring-white/15 backdrop-blur-xs transition hover:bg-black"
-                      >
-                        <span>1/2</span>
-                        <ChevronRight className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setLightboxOpen(true)}
-                        aria-label="Open fullscreen viewer"
-                        className="flex h-7 w-7 items-center justify-center rounded-md bg-black/75 text-white/90 ring-1 ring-white/15 backdrop-blur-xs transition hover:bg-black"
-                      >
-                        <Maximize2 className="h-3.5 w-3.5" />
-                      </button>
+                          <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-xs ring-2 ring-[#22C55E]/70 shadow-[0_0_40px_rgba(34,197,94,0.32)] transition duration-200 group-hover:scale-105 group-hover:bg-[#22C55E] group-hover:text-[#052E16]">
+                            <Play className="ml-0.5 h-8 w-8 fill-current" />
+                          </span>
+                        </button>
+                      )}
                     </div>
-                  </>
-                ) : (
-                  <>
-                    <video
-                      src={PROJECT_31_CONFIG.heroVideoUrl || undefined}
-                      poster={PROJECT_31_CONFIG.heroVideoPosterUrl || undefined}
-                      controls
-                      autoPlay
-                      playsInline
-                      className="h-full w-full bg-black object-contain"
-                    />
-
-                    {/* Top-right switcher back to Thumbnail (1/2) & Fullscreen */}
-                    <div className="absolute right-3 top-3 flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setHeroSlide(0)}
-                        aria-label="Back to thumbnail"
-                        className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2.5 py-1 text-[12px] font-semibold tabular-nums text-white/95 ring-1 ring-white/15 backdrop-blur-xs transition hover:bg-black"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" />
-                        <span>2/2</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setLightboxOpen(true)}
-                        aria-label="Open fullscreen viewer"
-                        className="flex h-7 w-7 items-center justify-center rounded-md bg-black/75 text-white/90 ring-1 ring-white/15 backdrop-blur-xs transition hover:bg-black"
-                      >
-                        <Maximize2 className="h-3.5 w-3.5" />
-                      </button>
+                  ) : (
+                    <div className="relative h-full w-full">
+                      {PROJECT_31_CONFIG.heroVideoPosterUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={PROJECT_31_CONFIG.heroVideoPosterUrl}
+                          alt="Project 31 Is Live"
+                          className="h-full w-full bg-black object-cover"
+                        />
+                      ) : (
+                        <Project31CoverArt />
+                      )}
                     </div>
-                  </>
-                )}
+                  )}
+
+                  {/* Swipe / Switch Arrows Only */}
+                  <button
+                    type="button"
+                    onClick={() => switchHeroSlide(heroSlide === 0 ? 1 : 0)}
+                    aria-label="Previous slide"
+                    className="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-xs transition hover:scale-105 hover:bg-black/85"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchHeroSlide(heroSlide === 0 ? 1 : 0)}
+                    aria-label="Next slide"
+                    className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-xs transition hover:scale-105 hover:bg-black/85"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+
+                  {/* Minimal Dot Indicator (no text) */}
+                  {(!videoPlaying || heroSlide === 1) && (
+                    <div className="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/45 px-2.5 py-1.5 backdrop-blur-xs">
+                      <button
+                        type="button"
+                        onClick={() => switchHeroSlide(0)}
+                        aria-label="Show VSL video"
+                        className={`h-2 rounded-full transition-all ${
+                          heroSlide === 0 ? "w-5 bg-[#22C55E]" : "w-2 bg-white/45 hover:bg-white/75"
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => switchHeroSlide(1)}
+                        aria-label="Show Project 31 poster"
+                        className={`h-2 rounded-full transition-all ${
+                          heroSlide === 1 ? "w-5 bg-white" : "w-2 bg-white/45 hover:bg-white/75"
+                        }`}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -366,7 +456,7 @@ export function ChallengeExperience() {
                 </div>
                 <div>
                   <p className="text-[12px] font-medium text-[#6B7280]">
-                    Your Host &amp; Accountability Partner
+                    Your Companion &amp; Accountability Partner
                   </p>
                   <h2 className="text-[20px] font-bold tracking-tight text-[#111111] sm:text-[22px]">
                     {PROJECT_31_LANDING_COPY.leader.headline}
@@ -437,7 +527,7 @@ export function ChallengeExperience() {
 
             <div className="mt-5 rounded-xl bg-[#FAFAFA] p-4">
               <div className="flex items-center justify-between text-[13px]">
-                <span className="text-[#6B7280]">Cohort</span>
+                <span className="text-[#6B7280]">Challenge</span>
                 <span className="font-semibold text-[#111111]">01 Jan – 31 Jan 2027</span>
               </div>
               <div className="mt-2 flex items-center justify-between text-[13px]">
@@ -519,6 +609,13 @@ export function ChallengeExperience() {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
+
+            <div className="mt-8 flex flex-col items-center gap-3 border-t border-white/10 pt-7">
+              <span className="text-[12px] font-medium tracking-wide text-white/55">
+                Connect with Ankur
+              </span>
+              {renderSocialHandles("footer")}
+            </div>
           </div>
         </section>
       </main>
